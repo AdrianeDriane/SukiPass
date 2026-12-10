@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PROTOTYPE · SukiPass phone screens</title>
+<!--
+  PROTOTYPE: throwaway, lives only on the prototype/phone-screens branch, never merged.
+  Question (wayfinder ticket "Phone screens: Wallet, Business page and the Stamp landing"):
+  how do the iPhone screens look and move on stage?
+  Plan: three structurally different directions for the Member's phone app, switchable via
+  ?variant=A|B|C, the floating bar, or the left/right arrow keys. Each plays the stage path from
+  "Demo storyline and screen list": Join QR -> Add to Wallet -> Card QR -> Give lands (Kape Tayo)
+  -> 10th Stamp (Gupit Kanto) -> Redeem. "Next beat" (or N) plays the next step. The Counter's
+  Give and Redeem are simulated, as if they had arrived from the laptop.
+  Run: open this file in a desktop browser (phone frame + beat panel), or open it on the iPhone in
+  Safari (full screen, bar at the top). Needs internet for Google Fonts.
+  Data: the seeded Businesses and numbers from the storyline. Item prices in pesos are made up.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--ink:#1E2347;--paper:#FFF6E5;--mango:#FFB12B;--mango2:#F28C0F;--dagat:#2BB3C0;--sand:#EBDCC0;--muted:#5E6283;--ok:#2F9E44;
+  --fd:'Fredoka','Quicksand',ui-rounded,system-ui,sans-serif;--fb:'Quicksand',ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent}
+body{background:#F1E3C6;color:var(--ink);font-family:var(--fb);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+
+/* ---------- harness: phone frame + beat panel (not part of the design) ---------- */
+#harness{display:flex;justify-content:center;align-items:flex-start;gap:40px;padding:24px 24px 100px;min-height:100vh}
+#device{flex:none;width:414px;height:868px;border-radius:60px;background:#0C0D11;padding:12px;box-shadow:0 40px 80px -30px rgba(10,12,30,.5),inset 0 0 0 2px #2A2C35}
+#screen{position:relative;width:390px;height:844px;border-radius:48px;overflow:hidden;background:var(--paper);isolation:isolate;transform:translateZ(0)}
+#view,#fx{position:absolute;inset:0}
+#fx{pointer-events:none;z-index:70}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:80;pointer-events:none}
+#panel{width:390px;flex:none;font:14px/1.5 -apple-system,system-ui,sans-serif;color:#1b1b1f}
+#panel .tag{display:inline-block;font:600 11px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;background:#0B0B0F;color:#fff;padding:6px 9px;border-radius:7px}
+#panel h2{font-size:22px;margin-top:14px}
+#panel .sub{color:#555;margin-top:2px}
+#panel h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777;margin:22px 0 8px}
+#panel ul{padding-left:18px}
+#panel li{margin-bottom:5px}
+#beats{list-style:none;padding:0!important;counter-reset:b}
+#beats li{margin:0 0 4px}
+#beats button{width:100%;display:block;padding:7px 10px;border-radius:9px;background:#fff;border:1px solid #e3d5b8;font-size:13.5px}
+#beats button span{display:block;font:600 10.5px ui-monospace,monospace;color:#888;text-transform:uppercase;letter-spacing:.05em}
+#beats li.done button{opacity:.5}
+#beats li.next button{border-color:#0B0B0F;box-shadow:0 0 0 1.5px #0B0B0F}
+#panel .q{background:#fff;border:1px solid #e3d5b8;border-radius:10px;padding:10px 12px}
+#panel label{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-weight:600}
+#state{font:12px/1.6 ui-monospace,monospace;background:#fff;border:1px solid #e3d5b8;border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+@media (max-width:960px){#panel{display:none}}
+#switcher{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:2px;background:#0B0B0F;color:#fff;border-radius:999px;padding:6px;box-shadow:0 12px 30px -8px rgba(0,0,0,.5);font:600 13px/1 -apple-system,system-ui,sans-serif;white-space:nowrap}
+#switcher button{height:36px;min-width:36px;border-radius:999px;color:#fff;display:grid;place-items:center;padding:0 10px}
+#switcher button:hover{background:rgba(255,255,255,.14)}
+#vlabel{padding:0 8px;min-width:150px;text-align:center}
+#switcher .sep{width:1px;height:22px;background:rgba(255,255,255,.2);margin:0 4px}
+#nextbeat{display:flex!important;gap:6px;background:#2F9E44!important;max-width:330px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){
+  body{background:var(--paper)}
+  #harness{display:block;padding:0;min-height:0}
+  #device{width:100vw;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none;zoom:1!important}
+  #screen{width:100%;height:100%;border-radius:0}
+  .island,.status{display:none!important}
+  #switcher{bottom:auto;top:calc(env(safe-area-inset-top) + 6px);padding:3px;opacity:.92}
+  #switcher button{height:32px;min-width:32px;padding:0 8px}
+  #vlabel{min-width:0;padding:0 4px}
+  #vlabel small,#nextlbl{display:none}
+}
+
+/* ---------- shared phone pieces ---------- */
+.status{position:absolute;top:0;left:0;right:0;height:52px;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 40px;font:600 16px/1 -apple-system,system-ui,sans-serif;pointer-events:none}
+.status .r{display:flex;gap:6px;align-items:center}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+.sticker{border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:20px}
+.logo{border-radius:50%;display:grid;place-items:center;font-family:Georgia,'Times New Roman',serif;font-weight:700;flex:none;letter-spacing:-.02em}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px;padding:16px;font:600 20px var(--fd);background:var(--mango);color:var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.ink{background:var(--ink);color:#fff;box-shadow:0 4px 0 #000}
+.btn.white{background:#fff}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:22px 18px 30px;z-index:20;background:linear-gradient(rgba(255,246,229,0),var(--paper) 34%)}
+.hint{text-align:center;font-size:14px;font-weight:600;color:var(--muted);margin-top:22px}
+.goal{position:relative}
+.goal-h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 9px;font-weight:700}
+.goal-h .gn{font:600 17px var(--fd)}
+.goal-h .gc{font:600 17px var(--fd)}
+.dots{display:grid;grid-template-columns:repeat(var(--cols),1fr);justify-items:center;gap:10px 0}
+.dot{width:var(--s);height:var(--s);border-radius:50%;border:2px dashed currentColor;display:grid;place-items:center;position:relative}
+.dot.on{border:0}
+.dot .ghost{position:absolute;inset:-2px;border-radius:50%;animation:ghostOut .45s var(--d) both ease-in}
+.earn{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:700 13px var(--fb);padding:3px 9px;border-radius:999px;background:var(--paper);border:1.5px solid var(--ink);white-space:nowrap}
+.chip.s{background:#BFEAEE}
+.every{font-size:14px;font-weight:600;color:var(--muted);padding:12px 2px 0}
+.wait{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;margin-top:14px}
+.pulse{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--ok);margin-right:9px;animation:pulse 1.2s infinite}
+.rl{display:flex;flex-direction:column;gap:12px}
+.rr{display:flex;align-items:center;gap:12px;background:#fff;padding:12px 14px}
+.rr .gi{width:46px;height:46px;border-radius:12px;border:2px solid var(--ink);display:grid;place-items:center;flex:none;background:var(--paper)}
+.rr .rc{flex:1;min-width:0}
+.rr b{font:600 18px var(--fd);display:block}
+.rr span{font-size:14px;font-weight:700;color:var(--muted)}
+.rr.ready{background:var(--mango)}
+.rr.ready span{color:var(--ink)}
+.bar{height:9px;border-radius:9px;background:var(--sand);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:9px}
+.readytag{font:700 13px var(--fd);letter-spacing:.08em;padding:6px 10px;border-radius:10px;background:var(--mango);color:var(--ink);border:2px solid var(--ink);transform:rotate(-4deg);box-shadow:0 2px 0 var(--ink);white-space:nowrap}
+.rr.ready .readytag{background:#fff}
+[data-to].pop{animation:numPop .35s both}
+.toast{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:var(--ink);color:#fff;font:600 17px var(--fd);padding:13px 20px;border-radius:999px;white-space:nowrap;animation:toast 2.8s both;box-shadow:0 4px 0 #000}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-24px;width:12px;height:17px;border-radius:3px;border:1.5px solid var(--ink);animation:fall var(--t) var(--d) cubic-bezier(.3,.1,.6,1) both}
+@keyframes fall{to{transform:translateY(900px) rotate(var(--r))}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,18px)}10%,84%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+@keyframes ghostOut{0%{transform:scale(1);opacity:1}100%{transform:scale(0);opacity:0}}
+@keyframes ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(2);opacity:0}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,158,68,.6)}100%{box-shadow:0 0 0 13px rgba(47,158,68,0)}}
+@keyframes numPop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+[data-to]{display:inline-block}
+
+/* ---------- A · Sticker stack ---------- */
+.a-pad{padding:60px 18px 140px}
+.a-top{display:flex;align-items:center;gap:8px}
+.a-wm{font:700 22px var(--fd);letter-spacing:-.01em}
+.av{margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--dagat);border:2.5px solid var(--ink);display:grid;place-items:center;font:700 17px var(--fd)}
+.a-hi{font:700 36px/1.05 var(--fd);margin-top:22px}
+.a-sub{font-weight:700;color:var(--muted);margin-top:4px;font-size:16px}
+.a-stack{margin-top:22px;display:flex;flex-direction:column}
+.a-card{position:relative;padding:14px 14px 18px;min-height:150px;cursor:pointer}
+.a-card+.a-card{margin-top:-80px}
+.a-card.front{min-height:0}
+.a-card.slap{animation:slap .8s .1s both cubic-bezier(.2,1.25,.4,1)}
+@keyframes slap{0%{transform:translateY(560px) rotate(9deg)}100%{transform:none}}
+.a-ch{display:flex;align-items:center;gap:11px}
+.a-cn{flex:1;min-width:0;display:flex;flex-direction:column}
+.a-cn b{font:600 19px/1.15 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-cn span{font-size:13.5px;font-weight:700;opacity:.85}
+.a-pill{font:600 14px var(--fd);padding:6px 11px;border-radius:999px;white-space:nowrap}
+.a-pts{display:flex;align-items:baseline;gap:8px;margin-top:16px}
+.a-pts b{font:700 46px/1 var(--fd)}
+.a-pts>span{font-weight:700;font-size:17px}
+.a-float{position:absolute;right:64px;top:-12px;font:700 19px var(--fd);background:var(--mango);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:4px 13px;box-shadow:0 3px 0 var(--ink);animation:floatUp 2.2s var(--d) both;z-index:3}
+@keyframes floatUp{0%{opacity:0;transform:translateY(12px) scale(.5)}10%{opacity:1;transform:translateY(-4px) scale(1.12)}18%,80%{opacity:1;transform:translateY(-6px) scale(1)}100%{opacity:0;transform:translateY(-30px)}}
+.a-plus{margin-left:auto;font:700 22px var(--fd);font-style:normal;background:var(--mango);color:var(--ink);border:2.5px solid var(--ink);border-radius:12px;padding:2px 11px;box-shadow:0 3px 0 var(--ink);animation:plusPop 2.6s var(--d) both}
+@keyframes plusPop{0%{opacity:0;transform:rotate(-5deg) scale(.3)}10%{opacity:1;transform:rotate(-5deg) scale(1.18)}18%,86%{opacity:1;transform:rotate(-5deg) scale(1)}100%{opacity:0;transform:rotate(-5deg)}}
+.va .dot.land{animation:thumpA .5s var(--d) both cubic-bezier(.2,1.5,.4,1)}
+.va .dot.land::after,.vc .dot.land::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px solid currentColor;animation:ring .6s calc(var(--d) + 160ms) both}
+@keyframes thumpA{0%{opacity:0;transform:scale(2.7) rotate(-30deg)}60%{opacity:1;transform:scale(.86) rotate(6deg)}100%{opacity:1;transform:none}}
+.a-nav{display:flex;align-items:center;justify-content:space-between;font:600 18px var(--fd)}
+.ib{width:44px;height:44px;border-radius:14px;border:2.5px solid var(--ink);background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 var(--ink)}
+.a-shop{display:flex;align-items:center;gap:14px;margin:22px 0 18px}
+.a-shop h1{font:700 32px/1.05 var(--fd)}
+.a-shop p{font-weight:700;color:var(--muted);margin-top:3px}
+.a-join{background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:4px;font-weight:700}
+.a-join b{font:600 20px var(--fd)}
+.a-join span{color:var(--muted)}
+.a-h2{font:700 24px var(--fd);margin:28px 0 12px}
+.a-menu{background:#fff;padding:4px 16px 14px}
+.a-item{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:2px dashed var(--sand)}
+.a-item b{font:600 19px var(--fd);display:block}
+.a-item em{font:600 18px var(--fd);font-style:normal;white-space:nowrap}
+.a-sheetwrap{position:absolute;inset:0;z-index:40}
+.a-scrim{position:absolute;inset:0;background:rgba(30,35,71,.5);animation:fadeIn .3s both}
+.a-sheet{position:absolute;left:0;right:0;bottom:0;top:62px;background:#fff;border:2.5px solid var(--ink);border-bottom:0;border-radius:30px 30px 0 0;padding:10px 22px 30px;display:flex;flex-direction:column;align-items:center;animation:sheetUp .45s both cubic-bezier(.2,1,.3,1)}
+.a-sheetwrap.out .a-scrim{animation:fadeOut .38s both}
+.a-sheetwrap.out .a-sheet{animation:sheetDown .4s both ease-in}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+.a-grab{width:44px;height:5px;border-radius:9px;background:var(--sand);margin-bottom:14px}
+.a-shh{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:2.5px solid var(--ink);font:600 19px var(--fd)}
+.a-shh button{margin-left:auto;display:grid;place-items:center}
+.a-qrbox{margin-top:26px;padding:10px;border-radius:16px;border:2.5px dashed var(--sand);line-height:0}
+.code{font:700 40px var(--fd);letter-spacing:.08em;margin-top:16px}
+.qrp{font-weight:700;color:var(--muted);font-size:15px}
+.a-cele{position:absolute;inset:0;z-index:50;display:grid;place-items:center;padding:26px;background:rgba(30,35,71,.62);animation:fadeIn .3s both}
+.a-cele.out{animation:fadeOut .45s both}
+.a-celecard{position:relative;width:100%;padding:30px 22px 28px;text-align:center;transform:rotate(-2deg);animation:celeIn .7s both cubic-bezier(.2,1.4,.4,1)}
+@keyframes celeIn{0%{transform:scale(.3) rotate(-16deg);opacity:0}100%{transform:rotate(-2deg);opacity:1}}
+.a-celecard .g{width:100px;height:100px;margin:0 auto;border-radius:26px;background:var(--mango);border:3px solid var(--ink);display:grid;place-items:center;box-shadow:0 5px 0 var(--ink);animation:wiggle 1s .7s 3}
+.a-celecard h2{font:700 48px/1 var(--fd);margin-top:20px}
+.a-celecard p{font:600 21px var(--fd);margin-top:10px}
+.a-celecard small{display:block;margin-top:16px;font-weight:700;font-size:15px;opacity:.85}
+.a-redeemed{position:absolute;left:50%;top:46%;font:700 44px var(--fd);letter-spacing:.06em;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:14px;padding:6px 18px;transform:translate(-50%,-50%) rotate(-12deg);animation:slamA .45s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes slamA{0%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(3)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+
+/* ---------- B · Shop app ---------- */
+.b-pad{padding:60px 18px 60px}
+.b-top{display:flex;align-items:center;gap:8px;font:700 21px var(--fd)}
+.b-title{font:700 44px/1 var(--fd);margin-top:22px}
+.b-sub{color:var(--muted);font-weight:700;margin-top:5px;font-size:16px}
+.b-list{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.b-row{position:relative;display:flex;align-items:center;gap:14px;padding:16px;overflow:hidden;width:100%;text-align:left}
+.b-row.new{animation:newIn .9s both cubic-bezier(.2,1.3,.4,1)}
+@keyframes newIn{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.b-rc{flex:1;min-width:0}
+.b-rc b{font:600 21px/1.1 var(--fd);display:block;padding-right:40px}
+.b-rc span{font-weight:700;font-size:14.5px;opacity:.92;display:block;margin-top:4px}
+.b-mini{display:flex;gap:6px;margin-top:10px}
+.b-mini i{flex:1;height:8px;border-radius:9px;overflow:hidden;position:relative}
+.b-mini em{position:absolute;inset:0 auto 0 0;border-radius:9px}
+.b-ribbon{position:absolute;top:16px;right:-36px;transform:rotate(38deg);background:var(--mango);color:var(--ink);font:700 13px var(--fd);letter-spacing:.12em;padding:4px 42px;border-block:2px solid var(--ink)}
+.b-hero{position:relative;padding:58px 18px 24px;border-bottom:2.5px solid var(--ink)}
+.b-hero.flash{animation:flash 1.1s both}
+@keyframes flash{0%,100%{filter:none}25%{filter:brightness(1.45) saturate(1.3)}}
+.b-nav{display:flex;align-items:center;justify-content:space-between;font:600 16px var(--fd)}
+.b-back{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.b-id{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:4px}
+.b-id h1{font:700 36px/1.05 var(--fd)}
+.b-joinbox{margin-top:20px;text-align:center}
+.b-joinbox p{font-weight:700;margin-bottom:14px;font-size:16px}
+.b-cardin{margin-top:8px;transform-origin:top}
+.b-cardin.unfold{animation:unfold .8s .1s both cubic-bezier(.2,1.2,.4,1)}
+@keyframes unfold{0%{opacity:0;transform:scaleY(.15)}100%{opacity:1;transform:none}}
+.b-ptsrow{display:flex;align-items:baseline;gap:8px;margin-top:16px}
+.b-ptsrow b{font:700 50px/1 var(--fd)}
+.b-ptsrow span{font-weight:700;font-size:18px}
+.b-tabs{position:sticky;top:0;z-index:10;display:flex;gap:10px;padding:16px 18px 12px;background:var(--paper)}
+.b-tabs button{flex:1;padding:11px;border-radius:999px;font:600 18px var(--fd);border:2.5px solid var(--ink);background:#fff;text-align:center}
+.b-tabs button.on{background:var(--ink);color:#fff}
+.b-body{padding:6px 18px 140px}
+.b-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.b-tile{background:#fff;padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;border-radius:18px}
+.b-tile .ph{height:70px;border-radius:12px;display:grid;place-items:center;font:700 26px var(--fd);margin-bottom:4px}
+.b-tile b{font:600 18px/1.15 var(--fd)}
+.b-tile em{font:600 16px var(--fd);font-style:normal;color:var(--muted)}
+.b-receipt{position:absolute;left:16px;right:16px;top:66px;z-index:45;background:#fff;padding:16px 20px 18px;animation:rcpt var(--hold) both}
+@keyframes rcpt{0%{transform:translateY(-150%)}12%,86%{transform:none}100%{transform:translateY(-150%)}}
+.b-receipt small{font-weight:700;color:var(--muted);font-size:14px;display:block;margin-bottom:4px}
+.b-line{font:700 32px/1.3 var(--fd);animation:linePop .45s calc(380ms + var(--i) * 340ms) both cubic-bezier(.2,1.5,.4,1)}
+@keyframes linePop{0%{opacity:0;transform:translateX(-24px) scale(.8)}100%{opacity:1;transform:none}}
+.vb .dot.land{animation:rippleB .55s var(--d) both ease-out}
+@keyframes rippleB{0%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:none}}
+.b-ticket{position:relative;display:flex;align-items:center;gap:14px;margin-top:16px;background:var(--mango);color:var(--ink);padding:16px;animation:ticketIn .6s both cubic-bezier(.2,1.5,.4,1)}
+.b-ticket.out{animation:fadeOut .45s both}
+@keyframes ticketIn{0%{opacity:0;transform:scale(.5) rotate(-6deg)}100%{opacity:1;transform:rotate(-1.5deg)}}
+.b-ticket .tg{width:60px;height:60px;border-radius:15px;background:#fff;border:2.5px solid var(--ink);display:grid;place-items:center;flex:none;animation:wiggle 1s .6s 3}
+.b-ticket b{font:700 32px/1 var(--fd);display:block}
+.b-ticket span{font-weight:700;font-size:16px;display:block;margin-top:4px}
+.b-stamp{position:absolute;right:12px;top:50%;font:700 24px var(--fd);letter-spacing:.06em;border:3px solid var(--ink);border-radius:10px;padding:3px 10px;background:#fff;transform:translateY(-50%) rotate(-12deg);animation:slamB .4s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes slamB{0%{opacity:0;transform:translateY(-50%) rotate(-12deg) scale(3)}100%{opacity:1;transform:translateY(-50%) rotate(-12deg) scale(1)}}
+.b-qr{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:62px 22px 40px;animation:zoomIn .38s both cubic-bezier(.2,1.2,.4,1)}
+.b-qr.out{animation:zoomOut .34s both ease-in}
+@keyframes zoomIn{from{opacity:0;transform:scale(.86)}}
+@keyframes zoomOut{to{opacity:0;transform:scale(.86)}}
+.b-qrtop{width:100%;display:flex;align-items:center;gap:10px;font:600 21px var(--fd)}
+.b-qrtop .b-back{margin-left:auto}
+.b-qrpanel{background:#fff;padding:16px;margin-top:30px;border-radius:26px;line-height:0}
+.b-code{font:700 48px var(--fd);letter-spacing:.08em;margin-top:24px}
+
+/* ---------- C · One Card at a time ---------- */
+.c-pad{padding:60px 0 140px}
+.c-top{display:flex;align-items:center;gap:8px;padding:0 20px;font:700 21px var(--fd)}
+.c-greet{padding:0 20px;margin-top:20px;display:flex;align-items:baseline;justify-content:space-between}
+.c-greet h1{font:700 34px var(--fd)}
+.c-greet span{font-weight:700;color:var(--muted)}
+.c-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 20px 14px;scrollbar-width:none}
+.c-rail::-webkit-scrollbar{display:none}
+.c-slot{flex:0 0 calc(100% - 28px);scroll-snap-align:center}
+.c-card{position:relative;padding:18px 16px 18px;min-height:372px;display:flex;flex-direction:column;cursor:pointer}
+.c-card.deal{animation:deal .85s .15s both cubic-bezier(.2,1.2,.4,1)}
+@keyframes deal{0%{transform:translateX(140%) rotate(20deg)}100%{transform:none}}
+.c-card.ghost{opacity:.6;border-style:dashed;box-shadow:none}
+.c-ch{display:flex;align-items:center;gap:12px}
+.c-ch b{font:700 25px/1.05 var(--fd);display:block}
+.c-ch span{font-weight:700;font-size:14.5px;opacity:.85}
+.c-rs{position:absolute;top:-14px;right:-8px;font:700 17px var(--fd);letter-spacing:.1em;background:var(--mango);color:var(--ink);border:2.5px solid var(--ink);border-radius:10px;padding:5px 11px;transform:rotate(8deg);box-shadow:0 3px 0 var(--ink);z-index:2}
+.c-pts{display:flex;align-items:baseline;gap:8px;margin-top:16px}
+.c-pts b{font:700 52px/1 var(--fd)}
+.c-pts span{font-weight:700;font-size:18px}
+.c-foot{margin-top:auto;padding-top:14px;font-weight:700;font-size:15px}
+.c-pager{display:flex;justify-content:center;gap:8px}
+.c-pager i{width:12px;height:12px;border-radius:9px;background:#fff;border:2px solid var(--ink);transition:width .2s}
+.c-pager i.r{background:var(--mango)}
+.c-pager i.on{width:30px}
+.c-h2{font:700 24px var(--fd);margin:28px 20px 12px}
+.c-rrow{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:0 20px 10px;background:#fff;padding:12px 14px;border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink)}
+.c-rrow b{font:600 18px var(--fd);display:block}
+.c-rrow span{font-weight:700;color:var(--muted);font-size:14px}
+.c-rrow .go{margin-left:auto;font:700 22px var(--fd)}
+.c-nav{display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:600 18px var(--fd)}
+.c-hero{position:relative;padding:22px 20px 0}
+.c-joinbtn{position:absolute;left:40px;right:40px;bottom:-26px}
+.c-deltas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:18px 20px 0}
+.c-delta{font:700 24px var(--fd);padding:7px 16px;border-radius:999px;background:var(--mango);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);animation:dropIn .5s var(--d) both cubic-bezier(.2,1.6,.4,1)}
+@keyframes dropIn{0%{opacity:0;transform:translateY(-40px) scale(.6)}100%{opacity:1;transform:none}}
+.vc .dot.land{animation:stampC .5s var(--d) both cubic-bezier(.3,1.5,.5,1)}
+@keyframes stampC{0%{opacity:0;transform:translateY(-80px) scale(1.9)}55%{opacity:1;transform:scale(.8)}100%{opacity:1;transform:none}}
+.c-rgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px}
+.c-rt{background:#fff;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.c-rt.ready{background:var(--mango)}
+.c-rt b{font:600 17px/1.15 var(--fd);margin-top:6px}
+.c-rt span{font-weight:700;font-size:14px;color:var(--muted)}
+.c-rt.ready span{color:var(--ink)}
+.c-menu{padding:0 20px;display:flex;flex-direction:column;gap:10px}
+.c-mi{display:flex;align-items:center;gap:12px;background:#fff;padding:12px 14px;border-radius:16px;border:2px solid var(--ink)}
+.c-mi b{font:600 18px var(--fd);display:block}
+.c-mi em{font:600 16px var(--fd);font-style:normal;color:var(--muted)}
+.c-mi .earn{margin:0 0 0 auto;flex-direction:column;align-items:flex-end}
+.c-qr{position:absolute;inset:0;z-index:40;background:rgba(30,35,71,.6);display:grid;place-items:center;perspective:1300px;animation:fadeIn .3s both}
+.c-qr .flip{width:350px;height:600px;position:relative;transform-style:preserve-3d;animation:flipIn .7s both cubic-bezier(.3,1.15,.4,1)}
+.c-qr.out{animation:fadeOut .4s .25s both}
+.c-qr.out .flip{animation:flipOut .55s both ease-in}
+@keyframes flipIn{0%{transform:rotateY(180deg) scale(.62)}100%{transform:none}}
+@keyframes flipOut{0%{transform:none}100%{transform:rotateY(-180deg) scale(.62)}}
+.c-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:26px;border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+.c-face.cardside{transform:rotateY(180deg)}
+.c-face.cardside b{font:700 30px var(--fd)}
+.c-face.qrside{background:#fff}
+.c-qrh{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;font:600 19px var(--fd)}
+.c-cele{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;animation:wipeIn .5s both cubic-bezier(.2,1,.3,1),shake .5s 1.05s both}
+.c-cele.out{animation:wipeOut .5s both ease-in}
+@keyframes wipeIn{from{clip-path:circle(0% at 50% 40%)}to{clip-path:circle(150% at 50% 40%)}}
+@keyframes wipeOut{from{clip-path:circle(150% at 50% 40%)}to{clip-path:circle(0% at 50% 40%)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
+.c-cele h2{font:700 62px/.95 var(--fd);margin-top:18px;animation:popBig .6s .3s both cubic-bezier(.2,1.5,.4,1)}
+.c-cele p{font:600 22px var(--fd);margin-top:14px;animation:fadeIn .4s .7s both}
+.c-cele small{font-weight:700;font-size:16px;margin-top:34px;opacity:.85;animation:fadeIn .4s 1.5s both}
+@keyframes popBig{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+.c-stampbox{position:relative;margin-top:34px}
+.c-big{font:700 66px var(--fd);letter-spacing:.08em;border:6px solid var(--ink);border-radius:20px;padding:2px 24px;background:var(--mango);color:var(--ink);transform:rotate(-12deg);box-shadow:0 6px 0 var(--ink);animation:slamC .45s 1s both cubic-bezier(.3,1.6,.5,1)}
+.c-big.red{position:absolute;left:50%;top:50%;font-size:44px;background:#fff;transform:translate(-50%,-50%) rotate(7deg);animation:slamC2 .45s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes slamC{0%{opacity:0;transform:rotate(-12deg) scale(3.4)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+@keyframes slamC2{0%{opacity:0;transform:translate(-50%,-50%) rotate(7deg) scale(3.4)}100%{opacity:1;transform:translate(-50%,-50%) rotate(7deg) scale(1)}}
+</style>
+</head>
+<body>
+<div id="harness">
+  <div id="device"><div id="screen"><div class="island"></div><div id="view"></div><div id="fx"></div></div></div>
+  <aside id="panel">
+    <span class="tag">Prototype · throwaway · phone screens</span>
+    <h2 id="p-title"></h2><p class="sub" id="p-sub"></p>
+    <ul id="p-notes" style="margin-top:10px"></ul>
+    <h3>Stage path (click a beat to jump there)</h3>
+    <ol id="beats"></ol>
+    <h3>Open question</h3>
+    <div class="q">Gupit Kanto is seeded with <b>135 pts</b>. Under the Redeem rules, that already makes <b>₱50 off (50)</b> and <b>Free hair wash (120)</b> Ready, so its Card says READY before the 10th Stamp lands.
+      <label><input type="checkbox" id="gp35" /> Seed Gupit Kanto with 35 pts instead: ₱50 off becomes Ready <i>with</i> the 10th Stamp, and Redeem takes Points 50 → 0.</label></div>
+    <h3>State</h3>
+    <div id="state"></div>
+  </aside>
+</div>
+<div id="switcher" role="toolbar" aria-label="Prototype controls">
+  <button id="prev" aria-label="Previous variant">&larr;</button>
+  <div id="vlabel"></div>
+  <button id="next" aria-label="Next variant">&rarr;</button>
+  <span class="sep"></span>
+  <button id="nextbeat" aria-label="Play next beat">&#9654; <span id="nextlbl"></span></button>
+  <button id="reset" aria-label="Reset">&#8634;</button>
+</div>
+
+<script>
+// ================= helpers =================
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => JSON.parse(JSON.stringify(o));
+const php = n => n.toLocaleString('en-PH');
+const INK = '#1E2347', PAPER = '#FFF6E5', MANGO = '#FFB12B';
+function lum(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((a, c, i) => a + c * [.2126, .7152, .0722][i], 0); }
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const textOn = c => contrast(c, INK) >= contrast(c, '#FFFFFF') ? INK : '#FFFFFF';
+const alpha = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+// Placeholder Card QR: looks like a QR, isn't one.
+function qrSVG(seed, size) {
+  const N = 25, r = rng(seed), cells = [];
+  const fz = (x, y) => (x < 8 && y < 8) || (x >= N - 8 && y < 8) || (x < 8 && y >= N - 8);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!fz(x, y) && r() > .52) cells.push(`M${x} ${y}h1v1h-1z`);
+  const f = (x, y) => `<path d="M${x} ${y}h7v7h-7z M${x + 1} ${y + 1}v5h5v-5z" fill="${INK}" fill-rule="evenodd"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="${INK}"/>`;
+  return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" width="${size}" height="${size}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="#fff"/><path d="${cells.join('')}" fill="${INK}"/>${f(0, 0)}${f(N - 7, 0)}${f(0, N - 7)}</svg>`;
+}
+const ICON = {
+  check: c => `<svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  gift: (c = 'currentColor', w = '58%') => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3.5-6-3.5-5.5-1S11 8 12 8zm0 0c1.5-3.5 6-3.5 5.5-1S13 8 12 8z"/></svg>`,
+  back: (c = 'currentColor') => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`,
+  qr: (c = 'currentColor') => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>`,
+  x: (c = 'currentColor') => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+};
+const statusBar = c => `<div class="status" style="color:${c}"><span>9:41</span><span class="r"><svg width="18" height="12" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="26" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor"/><rect x="22.5" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".45"/></svg></span></div>`;
+function perfPath(x0, y0, x1, y1, step, r) {
+  const ps = (a, b) => { const o = []; for (let p = a + step; p <= b - step + .01; p += step) o.push(+p.toFixed(2)); return o; };
+  const xs = ps(x0, x1), ys = ps(y0, y1); let d = `M${x0} ${y0}`;
+  xs.forEach(p => d += ` L${p - r} ${y0} A${r} ${r} 0 0 0 ${p + r} ${y0}`); d += ` L${x1} ${y0}`;
+  ys.forEach(p => d += ` L${x1} ${p - r} A${r} ${r} 0 0 0 ${x1} ${p + r}`); d += ` L${x1} ${y1}`;
+  [...xs].reverse().forEach(p => d += ` L${p + r} ${y1} A${r} ${r} 0 0 0 ${p - r} ${y1}`); d += ` L${x0} ${y1}`;
+  [...ys].reverse().forEach(p => d += ` L${x0} ${p + r} A${r} ${r} 0 0 0 ${x0} ${p - r}`);
+  return d + ' Z';
+}
+const mark = (size = 30) => `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><path d="${perfPath(4, 4, 60, 60, 7, 2.6)}" fill="${MANGO}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/><circle cx="24.5" cy="28" r="4.4" fill="${INK}"/><circle cx="39.5" cy="28" r="4.4" fill="${INK}"/><path d="M22.5 36.5 Q32 46.5 41.5 36.5" fill="none" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/></svg>`;
+const logo = (b, size, bg, fg) => `<div class="logo" style="width:${size}px;height:${size}px;background:${bg};color:${fg};font-size:${Math.round(size * .38)}px">${b.ini}</div>`;
+function confetti(c) { const cols = [MANGO, '#2BB3C0', '#FFFFFF', c, '#FF7E6B']; let h = ''; for (let i = 0; i < 36; i++) h += `<i style="left:${(i * 29 + 7) % 100}%;background:${cols[i % 5]};--t:${1700 + (i * 137) % 1300}ms;--d:${(i * 53) % 700}ms;--r:${(i % 2 ? 1 : -1) * (300 + (i * 41) % 400)}deg"></i>`; return `<div class="confetti">${h}</div>`; }
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('#fx').appendChild(t); setTimeout(() => t.remove(), 2900); }
+
+// ================= seeded demo data (from "Demo storyline and screen list") =================
+const BIZ = {
+  kape: { name: 'Kapé Tayo', kind: 'Cafe', color: '#6B4226', ini: 'KT', code: 'KT-4F7Q',
+    goals: [{ id: 'balik', name: 'Balik-Balik', item: null, need: 10, reward: 'Free coffee', cheer: 'Libreng kape!' },
+            { id: 'latte', name: 'Latte Lover', item: 'Iced Latte', need: 10, reward: 'Free snack', cheer: 'Libreng snack!' }],
+    items: [{ n: 'Iced Latte', p: 140, pts: 5 }, { n: 'Americano', p: 110, pts: 4 }, { n: 'Ensaymada', p: 65, pts: 2 }, { n: 'Ube pandesal', p: 25, pts: 2 }],
+    rewards: [{ id: 'ens', n: 'Free ensaymada', cost: 20 }, { id: 'off100', n: '₱100 off', cost: 60 }] },
+  gupit: { name: 'Gupit Kanto', kind: 'Barbershop', color: '#C8323C', ini: 'GK', code: 'GK-9M2X',
+    goals: [{ id: 'suki', name: 'Suki Cuts', item: null, need: 10, reward: 'Free haircut', cheer: 'Libreng gupit!' }],
+    items: [{ n: 'Haircut', p: 180, pts: 15 }, { n: 'Shave', p: 120, pts: 10 }, { n: 'Hair wash', p: 60, pts: 5 }],
+    rewards: [{ id: 'off50', n: '₱50 off', cost: 50 }, { id: 'wash', n: 'Free hair wash', cost: 120 }, { id: 'cut', n: 'Free haircut', cost: 300 }] },
+  tinta: { name: 'Tinta Ink Studio', kind: 'Tattoo studio', color: '#232326', ini: 'TI', code: 'TI-3R8W', goals: [],
+    items: [{ n: 'Small tattoo', p: 1500, pts: 50 }, { n: 'Medium tattoo', p: 3500, pts: 120 }, { n: 'Touch-up', p: 500, pts: 20 }, { n: 'Piercing', p: 800, pts: 30 }],
+    rewards: [{ id: 'touch', n: 'Free touch-up', cost: 100 }, { id: 'off500', n: '₱500 off', cost: 250 }] },
+  tsaa: { name: 'Tsaa Mo', kind: 'Milk tea', color: '#A68BD8', ini: 'TM', code: 'TM-7K5P', noPts: true,
+    goals: [{ id: 'sip', name: 'Sip Suki', item: '*', need: 8, reward: 'Free large', cheer: 'Libreng large!' }],
+    items: [{ n: 'Classic milk tea', p: 95 }, { n: 'Taro milk tea', p: 110 }, { n: 'Wintermelon', p: 100 }, { n: 'Brown sugar boba', p: 120 }],
+    rewards: [] },
+};
+const opts = { gp35: false };
+const fresh = v => ({ v, screen: 'wallet', biz: null, qr: false, overlay: null, anim: null, bTab: null, beat: 0, newId: null,
+  order: ['gupit', 'tinta', 'tsaa'],
+  cards: { gupit: { s: { suki: 9 }, pts: opts.gp35 ? 35 : 135 }, tinta: { s: {}, pts: 180 }, tsaa: { s: { sip: 5 }, pts: 0 } } });
+const params = new URLSearchParams(location.search);
+let S = fresh(['A', 'B', 'C'].includes(params.get('variant')) ? params.get('variant') : 'A');
+
+const visitGoals = b => b.goals.filter(g => !g.item);
+function readyOf(id) { const b = BIZ[id], c = S.cards[id]; if (!c) return [];
+  return [...b.goals.filter(g => (c.s[g.id] || 0) >= g.need).map(g => g.reward), ...b.rewards.filter(r => c.pts >= r.cost).map(r => r.n)]; }
+function earn(b, it) { const o = []; if (!b.noPts && it.pts) o.push(`<span class="chip">+${it.pts} pts</span>`);
+  b.goals.filter(g => g.item === it.n || g.item === '*').forEach(g => o.push(`<span class="chip s">${g.name} Stamp</span>`)); return o.join(''); }
+const everyLine = b => { const vg = visitGoals(b); return vg.length ? `<p class="every">Every Visit: +1 ${vg.map(g => g.name).join(', ')} Stamp</p>` : ''; };
+const joinPitch = b => [b.goals.length ? `${b.goals.length} Stamp goal${b.goals.length > 1 ? 's' : ''}` : '', b.noPts ? '' : 'Points on every Item'].filter(Boolean).join(' · ');
+function rewardRows(id) { const b = BIZ[id], c = S.cards[id];
+  return [...b.goals.map(g => { const h = c ? (c.s[g.id] || 0) : 0, left = g.need - h;
+      return { n: g.reward, ready: !!c && left <= 0, frac: Math.min(1, h / g.need), txt: !c ? `${g.need} ${g.name} Stamps` : left > 0 ? `${left} more Stamp${left > 1 ? 's' : ''}` : 'Ipakita sa counter' }; }),
+    ...b.rewards.map(r => { const p = c ? c.pts : 0, left = r.cost - p;
+      return { n: r.n, ready: !!c && left <= 0, frac: Math.min(1, p / r.cost), txt: !c ? `${r.cost} pts` : left > 0 ? `${php(left)} pts to go` : 'Ipakita sa counter' }; })]; }
+function nextUp(id) { const rows = rewardRows(id), r = rows.filter(x => x.ready); if (r.length) return `Ready: ${r.map(x => x.n).join(', ')}`;
+  const n = rows.sort((a, b) => b.frac - a.frac)[0]; return n ? `${n.txt} → ${n.n}` : ''; }
+function deltaParts(id, d) { const b = BIZ[id]; return [...b.goals.filter(g => d.s[g.id]).map(g => `+${d.s[g.id]} ${g.name}`), ...(d.pts ? [`+${d.pts} pts`] : [])]; }
+const anim = id => S.anim && S.anim.id === id ? S.anim : null;
+
+// A Stamp goal row. Newly earned Stamps get .land with a staggered delay; Stamps taken by a Redeem leave a ghost that pops out.
+function goalBlock(id, g, t, size, o = {}) {
+  const b = BIZ[id], c = S.cards[id], A = anim(id);
+  const now = c ? (c.s[g.id] || 0) : 0, shown = Math.min(now, g.need);
+  const prevRaw = A && A.before ? (A.before.s[g.id] || 0) : now, prev = Math.min(prevRaw, g.need);
+  const d0 = A && A.base != null ? A.base + A.k * A.step : 0; let html = '';
+  for (let i = 0; i < g.need; i++) {
+    if (i < shown) { const land = A && A.kind === 'give' && i >= prev; const d = land ? A.base + (A.k++) * A.step : 0;
+      html += `<span class="dot on${land ? ' land' : ''}" style="--s:${size}px;--d:${d}ms;background:${t}">${ICON.check(b.color)}</span>`; }
+    else { const leave = A && A.kind === 'redeem' && i < prev;
+      html += `<span class="dot" style="--s:${size}px">${i === g.need - 1 ? ICON.gift(t) : ''}${leave ? `<i class="ghost" style="background:${t};--d:${(prev - 1 - i) * 55}ms"></i>` : ''}</span>`; }
+  }
+  const gained = A && A.kind === 'give' ? (A.delta.s[g.id] || 0) : 0;
+  const cnt = prevRaw !== now ? `<b data-from="${prev}" data-to="${shown}" data-d="${A.kind === 'give' ? d0 + Math.max(0, gained - 1) * A.step + 250 : 100}">${prev}</b>` : `<b>${shown}</b>`;
+  return `<div class="goal"><div class="goal-h"><span class="gn">${g.name}</span><span class="gc">${cnt}/${g.need}</span></div>
+    ${o.float && gained ? `<span class="a-float" style="--d:${d0}ms">+${gained} ${g.name}</span>` : ''}
+    <div class="dots" style="--cols:${g.need === 8 ? 4 : g.need === 12 ? 6 : 5}">${html}</div></div>`;
+}
+function ptsVal(id) { const c = S.cards[id], A = anim(id), now = c ? c.pts : 0;
+  if (A && A.before && A.before.pts !== now) { const d = A.kind === 'give' ? A.base + A.k * A.step + 150 : 150; A.ptsD = d;
+    return `<b data-from="${A.before.pts}" data-to="${now}" data-d="${d}">${php(A.before.pts)}</b>`; }
+  return `<b>${php(now)}</b>`; }
+function rewardList(id) { const c = S.cards[id];
+  return `<div class="rl">${rewardRows(id).map(r => `<div class="rr sticker${r.ready ? ' ready' : ''}"><span class="gi">${ICON.gift(INK)}</span><div class="rc"><b>${r.n}</b><span>${r.txt}</span>${c && !r.ready ? `<div class="bar"><i style="width:${r.frac * 100}%"></i></div>` : ''}</div>${r.ready ? '<span class="readytag">READY</span>' : ''}</div>`).join('')}</div>`; }
+
+// ================= A · Sticker stack =================
+function aHead(id, t) { const b = BIZ[id], c = S.cards[id], g = b.goals[0];
+  const prog = g ? `${Math.min(c.s[g.id] || 0, g.need)}/${g.need}` : `${php(c.pts)} pts`;
+  return `<div class="a-ch">${logo(b, 42, t, b.color)}<div class="a-cn"><b>${b.name}</b><span>${b.kind}</span></div>${readyOf(id).length ? '<span class="readytag">READY</span>' : `<span class="a-pill" style="background:${t};color:${b.color}">${prog}</span>`}</div>`; }
+function aBody(id, t, size, float) { const b = BIZ[id], A = anim(id); let h = b.goals.map(g => goalBlock(id, g, t, size, { float })).join('');
+  if (!b.noPts) { const v = ptsVal(id); h += `<div class="a-pts">${v}<span>pts</span>${A && A.kind === 'give' && A.delta.pts ? `<em class="a-plus" style="--d:${A.ptsD}ms">+${A.delta.pts} pts</em>` : ''}</div>`; }
+  return h; }
+const VA = {
+  key: 'A', name: 'Sticker stack', joinTo: 'wallet', base: 250, step: 230,
+  sub: 'Pile Wallet · Card QR as a bottom sheet · celebration overlay',
+  notes: ['<b>Wallet:</b> Cards pile up like stickers. The newest is in front and fully open, and the rest show only their headers.',
+    '<b>Add to Wallet</b> jumps to the Wallet and slaps the new Card onto the front of the pile.',
+    '<b>Business page:</b> a cream page. The Card sits under the shop name, then a Menu list and a Rewards list. A sticky mango button.',
+    '<b>Card QR:</b> a bottom sheet. When a Give lands, it slides down by itself.',
+    '<b>Landing:</b> each new Stamp thumps in, one at a time, with a "+2 Latte Lover" sticker over its row. Then Points roll up next to a "+12 pts" sticker.',
+    '<b>Reward ready:</b> a full-screen sticker with confetti. It stays until the Redeem stamps it.'],
+  wallet() { const ids = [...S.order].reverse(), A = S.anim && S.anim.kind === 'join' ? S.anim : null;
+    const cards = ids.map((id, i) => { const b = BIZ[id], t = textOn(b.color), front = i === ids.length - 1;
+      return `<div class="a-card sticker${front ? ' front' : ''}${front && A && A.id === id ? ' slap' : ''}" data-act="open:${id}" style="background:${b.color};color:${t};z-index:${i + 1}">${aHead(id, t)}${front ? aBody(id, t, 30) : ''}</div>`; }).join('');
+    const rc = S.order.filter(id => readyOf(id).length).length;
+    return `${statusBar(INK)}<div class="scroll"><div class="a-pad">
+      <div class="a-top">${mark(32)}<b class="a-wm">SukiPass</b><span class="av">B</span></div>
+      <h1 class="a-hi">Kumusta, Bea!</h1><p class="a-sub">${S.order.length} Cards · ${rc} with a Reward ready</p>
+      <div class="a-stack">${cards}</div><p class="hint">Scan a shop's Join QR with your camera to add a Card</p></div></div>`; },
+  biz() { const id = S.biz, b = BIZ[id], t = textOn(b.color), c = S.cards[id];
+    return `${statusBar(INK)}<div class="scroll"><div class="a-pad">
+      <div class="a-nav"><button class="ib" data-act="back">${ICON.back(INK)}</button><span>${c ? 'My Card' : 'Join'}</span><span style="width:44px"></span></div>
+      <div class="a-shop">${logo(b, 70, b.color, t)}<div><h1>${b.name}</h1><p>${b.kind}</p></div></div>
+      ${c ? `<div class="a-card sticker" style="background:${b.color};color:${t};cursor:default">${aBody(id, t, 38, true)}</div>`
+          : `<div class="a-join sticker"><b>Earn here every Visit</b><span>${joinPitch(b)}</span></div>`}
+      <h2 class="a-h2">Menu</h2>
+      <div class="a-menu sticker">${b.items.map(it => `<div class="a-item"><div><b>${it.n}</b><div class="earn">${earn(b, it)}</div></div><em>₱${php(it.p)}</em></div>`).join('')}${everyLine(b)}</div>
+      <h2 class="a-h2">Rewards</h2>${rewardList(id)}</div></div>
+      <div class="dock">${c ? `<button class="btn" data-act="qr">${ICON.qr(INK)} Show Card QR</button>` : '<button class="btn" data-act="join">Add to Wallet</button>'}</div>
+      ${S.qr ? this.qr() : ''}${S.overlay ? this.cele() : ''}`; },
+  qr() { const b = BIZ[S.biz], t = textOn(b.color);
+    return `<div class="a-sheetwrap" data-qr><div class="a-scrim" data-act="closeqr"></div><div class="a-sheet"><div class="a-grab"></div>
+      <div class="a-shh" style="background:${b.color};color:${t}">${logo(b, 36, t, b.color)}<span>${b.name}</span><button data-act="closeqr">${ICON.x(t)}</button></div>
+      <div class="a-qrbox">${qrSVG(7, 280)}</div><div class="code">${b.code}</div><p class="qrp">Ipakita sa counter · Show this at the counter</p>
+      <p class="wait"><i class="pulse"></i>Waiting for the counter…</p></div></div>`; },
+  cele() { const o = S.overlay, b = BIZ[o.id], t = textOn(b.color), g = o.goals[0];
+    return `<div class="a-cele" data-overlay data-act="dismiss">${confetti(b.color)}<div class="a-celecard sticker" style="background:${b.color};color:${t}">
+      <div class="g">${ICON.gift(INK, '62%')}</div><h2>${g.cheer}</h2><p>Reward ready · ${g.reward}</p><small>${b.name} · Ipakita lang sa counter</small></div></div>`; },
+  stamp: { sel: '.a-celecard', html: '<div class="a-redeemed">REDEEMED</div>' },
+};
+
+// ================= B · Shop app =================
+const VB = {
+  key: 'B', name: 'Shop app', joinTo: 'stay', base: 2350, step: 200,
+  sub: 'List Wallet · the shop\'s color owns the page · receipt first, then Stamps',
+  notes: ['<b>Wallet:</b> a plain list with one full-width Card per row and no overlap, so every Card\'s progress reads at once. READY is a corner ribbon.',
+    '<b>Add to Wallet</b> stays on the page: the button unfolds into the Card, and a toast says it\'s in the Wallet.',
+    '<b>Business page:</b> the shop\'s color fills the top like its own app, and the Card lives in that header. Menu (photo-style tiles) and Rewards are tabs.',
+    '<b>Card QR:</b> a full-screen takeover in the shop\'s color. It zooms away by itself.',
+    '<b>Landing:</b> a big receipt drops in first ("+1 Balik-Balik / +2 Latte Lover / +12 pts" at 32px). Then the Stamps ripple in and Points roll up.',
+    '<b>Reward ready:</b> no overlay. The full row turns into a mango ticket in place, and the header flashes.'],
+  wallet() { return `${statusBar(INK)}<div class="scroll"><div class="b-pad">
+      <div class="b-top">${mark(32)}<span>SukiPass</span><span class="av">B</span></div>
+      <h1 class="b-title">Wallet</h1><p class="b-sub">Bea Santos · ${S.order.length} Cards</p>
+      <div class="b-list">${S.order.map(id => { const b = BIZ[id], t = textOn(b.color), c = S.cards[id];
+        const sum = [...b.goals.map(g => `${g.name} ${Math.min(c.s[g.id] || 0, g.need)}/${g.need}`), b.noPts ? '' : `${php(c.pts)} pts`].filter(Boolean).join(' · ');
+        const bars = b.goals.map(g => `<i style="background:${alpha(t, .28)}"><em style="width:${Math.min(1, (c.s[g.id] || 0) / g.need) * 100}%;background:${t}"></em></i>`).join('');
+        return `<button class="b-row sticker${S.newId === id ? ' new' : ''}" data-act="open:${id}" style="background:${b.color};color:${t}">${logo(b, 54, t, b.color)}<div class="b-rc"><b>${b.name}</b><span>${sum}</span>${bars ? `<div class="b-mini">${bars}</div>` : ''}</div>${readyOf(id).length ? '<span class="b-ribbon">READY</span>' : ''}</button>`; }).join('')}</div>
+      <p class="hint">Scan a shop's Join QR with your camera to add a Card</p></div></div>`; },
+  biz() { const id = S.biz, b = BIZ[id], t = textOn(b.color), c = S.cards[id], A = anim(id), tab = S.bTab || (c ? 'rewards' : 'menu');
+    const ov = S.overlay && S.overlay.id === id ? S.overlay : null;
+    const goals = c ? b.goals.map(g => ov && ov.goals.some(x => x.id === g.id) ? this.ticket(g) : goalBlock(id, g, t, 32)).join('') : '';
+    const pts = c && !b.noPts ? `<div class="b-ptsrow">${ptsVal(id)}<span>pts</span></div>` : '';
+    return `${statusBar(t)}<div class="scroll"><div class="b-hero${ov && ov.fresh ? ' flash' : ''}" style="background:${b.color};color:${t}">
+      <div class="b-nav"><button class="b-back" data-act="back" style="background:${alpha(t, .16)}">${ICON.back(t)}</button><span>${b.kind}</span><span style="width:42px"></span></div>
+      <div class="b-id">${logo(b, 78, t, b.color)}<h1>${b.name}</h1></div>
+      ${c ? `<div class="b-cardin${A && A.kind === 'join' ? ' unfold' : ''}">${goals}${pts}</div>` : `<div class="b-joinbox"><p>${joinPitch(b)}</p><button class="btn" data-act="join">Add to Wallet</button></div>`}</div>
+      <div class="b-tabs"><button class="${tab === 'menu' ? 'on' : ''}" data-act="tab:menu">Menu</button><button class="${tab === 'rewards' ? 'on' : ''}" data-act="tab:rewards">Rewards</button></div>
+      <div class="b-body">${tab === 'menu' ? `<div class="b-grid">${b.items.map(it => `<div class="b-tile sticker"><div class="ph" style="background:${alpha(b.color, .15)};color:${b.color}">${it.n.split(' ').map(w => w[0].toUpperCase()).join('').slice(0, 2)}</div><b>${it.n}</b><em>₱${php(it.p)}</em><div class="earn">${earn(b, it)}</div></div>`).join('')}</div>${everyLine(b)}` : rewardList(id)}</div></div>
+      ${c ? `<div class="dock"><button class="btn ink" data-act="qr">${ICON.qr('#fff')} Show Card QR</button></div>` : ''}
+      ${A && A.kind === 'give' ? `<div class="b-receipt sticker" style="--hold:${this.base + 250}ms"><small>${b.name} · just now</small>${deltaParts(id, A.delta).map((p, i) => `<div class="b-line" style="--i:${i}">${p}</div>`).join('')}</div>` : ''}
+      ${S.qr ? this.qr() : ''}`; },
+  ticket(g) { return `<div class="b-ticket sticker" data-overlay data-act="dismiss"><span class="tg">${ICON.gift(INK, '62%')}</span><div><b>${g.cheer}</b><span>Reward ready · ${g.reward}</span></div></div>`; },
+  qr() { const b = BIZ[S.biz], t = textOn(b.color);
+    return `<div class="b-qr" data-qr style="background:${b.color};color:${t}"><div class="b-qrtop">${logo(b, 40, t, b.color)}<span>${b.name}</span><button class="b-back" data-act="closeqr" style="background:${alpha(t, .16)}">${ICON.x(t)}</button></div>
+      <div class="b-qrpanel sticker">${qrSVG(7, 290)}</div><div class="b-code">${b.code}</div><p style="font-weight:700;font-size:16px">Show this at the counter</p>
+      <p class="wait"><i class="pulse"></i>Waiting for the counter…</p></div>`; },
+  stamp: { sel: null, html: '<span class="b-stamp">REDEEMED</span>' },
+};
+
+// ================= C · One Card at a time =================
+function cCard(id, o = {}) { const b = BIZ[id], t = textOn(b.color), c = S.cards[id];
+  const body = b.goals.map(g => goalBlock(id, g, t, 34)).join('') + (b.noPts ? '' : `<div class="c-pts">${c ? ptsVal(id) : '<b>0</b>'}<span>pts</span></div>`);
+  return `<div class="c-card sticker${c ? '' : ' ghost'}${o.deal ? ' deal' : ''}" ${o.tap ? `data-act="open:${id}"` : ''} style="background:${b.color};color:${t}">
+    ${readyOf(id).length ? '<span class="c-rs">READY</span>' : ''}
+    <div class="c-ch">${logo(b, 56, t, b.color)}<div><b>${b.name}</b><span>${b.kind}</span></div></div>${body}
+    <div class="c-foot">${c ? nextUp(id) : ''}</div></div>`; }
+const ring = (f, ready) => { const C = 2 * Math.PI * 30; return `<svg width="74" height="74" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="${ready ? '#fff' : PAPER}" stroke="#EBDCC0" stroke-width="7"/>${f > 0 ? `<circle cx="36" cy="36" r="30" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 36 36)"/>` : ''}<g transform="translate(22 22)">${ICON.gift(INK, '28')}</g></svg>`; };
+const VC = {
+  key: 'C', name: 'One Card at a time', joinTo: 'wallet', base: 750, step: 210,
+  sub: 'Swipe Wallet · the Card is the page · the QR is the back of the Card',
+  notes: ['<b>Wallet:</b> one big Card at a time; swipe between them. Dots underneath (mango = Ready), plus a "Ready to claim" list.',
+    '<b>Add to Wallet</b> jumps to the Wallet and deals the new Card in from the right, into first place.',
+    '<b>Business page:</b> the Card is the page header. Before joining, it\'s a faded preview of the Card you\'d get. Rewards (progress rings) come before the Menu.',
+    '<b>Card QR:</b> the Card flips over and grows to show the QR on its back. It flips back by itself.',
+    '<b>Landing:</b> big "+1 / +2 / +12 pts" pills drop under the Card. Then the Stamps slam down from above like rubber stamps.',
+    '<b>Reward ready:</b> a full-screen takeover in the shop\'s color. A giant READY stamp shakes the screen, and the Redeem slams REDEEMED over it.'],
+  wallet() { const A = S.anim && S.anim.kind === 'join' ? S.anim : null, ready = S.order.filter(id => readyOf(id).length);
+    return `${statusBar(INK)}<div class="scroll"><div class="c-pad">
+      <div class="c-top">${mark(32)}<span>SukiPass</span><span class="av">B</span></div>
+      <div class="c-greet"><h1>Bea's Wallet</h1><span>${S.order.length} Cards</span></div>
+      <div class="c-rail" id="rail">${S.order.map(id => `<div class="c-slot">${cCard(id, { tap: true, deal: A && A.id === id })}</div>`).join('')}</div>
+      <div class="c-pager">${S.order.map((id, i) => `<i class="${i === 0 ? 'on' : ''}${readyOf(id).length ? ' r' : ''}"></i>`).join('')}</div>
+      ${ready.length ? `<h2 class="c-h2">Ready to claim</h2>${ready.map(id => { const b = BIZ[id]; return `<button class="c-rrow" data-act="open:${id}">${logo(b, 40, b.color, textOn(b.color))}<div><b>${readyOf(id).join(', ')}</b><span>${b.name}</span></div><span class="go">›</span></button>`; }).join('')}` : ''}
+      </div></div>`; },
+  biz() { const id = S.biz, b = BIZ[id], c = S.cards[id], A = anim(id);
+    return `${statusBar(INK)}<div class="scroll"><div class="c-pad">
+      <div class="c-nav"><button class="ib" data-act="back">${ICON.back(INK)}</button><span>${c ? 'Card' : 'Join'}</span><span style="width:44px"></span></div>
+      <div class="c-hero">${cCard(id)}${c ? '' : '<div class="c-joinbtn"><button class="btn" data-act="join">Add to Wallet</button></div>'}</div>
+      ${A && A.kind === 'give' ? `<div class="c-deltas">${deltaParts(id, A.delta).map((p, i) => `<span class="c-delta" style="--d:${i * 170}ms">${p}</span>`).join('')}</div>` : ''}
+      <h2 class="c-h2" style="${c ? '' : 'margin-top:50px'}">Rewards</h2>
+      <div class="c-rgrid">${rewardRows(id).map(r => `<div class="c-rt sticker${r.ready ? ' ready' : ''}">${ring(r.frac, r.ready)}<b>${r.n}</b><span>${r.txt}</span></div>`).join('')}</div>
+      <h2 class="c-h2">Menu</h2><div class="c-menu">${b.items.map(it => `<div class="c-mi"><div><b>${it.n}</b><em>₱${php(it.p)}</em></div><div class="earn">${earn(b, it)}</div></div>`).join('')}${everyLine(b)}</div>
+      </div></div>
+      ${c ? `<div class="dock"><button class="btn white" data-act="qr">${ICON.qr(INK)} Show Card QR</button></div>` : ''}
+      ${S.qr ? this.qr() : ''}${S.overlay ? this.cele() : ''}`; },
+  qr() { const b = BIZ[S.biz], t = textOn(b.color);
+    return `<div class="c-qr" data-qr data-act="closeqr"><div class="flip">
+      <div class="c-face cardside" style="background:${b.color};color:${t}">${logo(b, 96, t, b.color)}<b>${b.name}</b></div>
+      <div class="c-face qrside"><div class="c-qrh" style="background:${b.color};color:${t}">${logo(b, 32, t, b.color)}${b.name}</div>${qrSVG(7, 270)}<div class="code" style="margin-top:0">${b.code}</div><p class="qrp">Ipakita sa counter</p><p class="wait" style="margin-top:0"><i class="pulse"></i>Waiting for the counter…</p></div></div></div>`; },
+  cele() { const o = S.overlay, b = BIZ[o.id], t = textOn(b.color), g = o.goals[0];
+    return `<div class="c-cele" data-overlay data-act="dismiss" style="background:${b.color};color:${t}">${confetti(b.color)}${logo(b, 70, t, b.color)}<h2>${g.cheer}</h2><p>${g.reward} · ${b.name}</p><div class="c-stampbox"><div class="c-big">READY</div></div><small>Ipakita lang sa counter</small></div>`; },
+  stamp: { sel: '.c-stampbox', html: '<div class="c-big red">REDEEMED</div>' },
+};
+const V = { A: VA, B: VB, C: VC }, KEYS = ['A', 'B', 'C'];
+
+// ================= render =================
+function render(keep) {
+  const view = $('#view'), sc = $('.scroll', view), top = keep && sc ? sc.scrollTop : 0, v = V[S.v];
+  if (S.anim) S.anim.k = 0;
+  view.className = 'v' + S.v.toLowerCase();
+  view.innerHTML = S.screen === 'wallet' ? v.wallet() : v.biz();
+  if (keep) { const n = $('.scroll', view); if (n) n.scrollTop = top; }
+  if (S.anim && S.anim.base != null) S.anim.total = S.anim.base + S.anim.k * S.anim.step + 1700;
+  if (S.overlay) S.overlay.fresh = false;
+  if (S.screen === 'wallet') S.newId = null;
+  rolls(); panel();
+}
+function rolls() { $$('#view [data-to]').forEach(el => { const a = +el.dataset.from, b = +el.dataset.to, d = +el.dataset.d || 0, dur = Math.min(1100, 300 + Math.abs(b - a) * 60), t0 = performance.now() + d;
+  const tick = now => { if (!el.isConnected) return; const p = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3); el.textContent = php(Math.round(a + (b - a) * e)); if (p < 1) requestAnimationFrame(tick); else el.classList.add('pop'); };
+  requestAnimationFrame(tick); }); }
+function panel() {
+  const v = V[S.v];
+  $('#vlabel').innerHTML = `${v.key}<small> · ${v.name}</small>`;
+  $('#nextlbl').textContent = S.beat < BEATS.length ? BEATS[S.beat].n : 'Done · ↺ to replay';
+  $('#p-title').textContent = `${v.key} · ${v.name}`; $('#p-sub').textContent = v.sub;
+  $('#p-notes').innerHTML = v.notes.map(n => `<li>${n}</li>`).join('');
+  $('#beats').innerHTML = BEATS.map((b, i) => `<li class="${i < S.beat ? 'done' : i === S.beat ? 'next' : ''}"><button data-beat="${i}"><span>${i + 1} · ${b.who}</span>${b.n}</button></li>`).join('');
+  const where = S.screen === 'wallet' ? 'Wallet' : `Business page · ${BIZ[S.biz].name}${S.cards[S.biz] ? '' : ' (not joined)'}`;
+  $('#state').textContent = [`screen  ${where}${S.qr ? ' · Card QR open' : ''}${S.overlay ? ' · Reward ready shown' : ''}`, '',
+    ...S.order.map(id => { const b = BIZ[id], c = S.cards[id], r = readyOf(id);
+      return `${b.name}\n  ${[...b.goals.map(g => `${g.name} ${c.s[g.id] || 0}/${g.need}`), b.noPts ? '' : `${c.pts} pts`].filter(Boolean).join(' · ')}${r.length ? `\n  Ready: ${r.join(', ')}` : ''}`; })].join('\n');
+}
+
+// ================= stage path =================
+async function join(id, instant) { if (S.cards[id]) return; const b = BIZ[id];
+  S.cards[id] = { s: Object.fromEntries(b.goals.map(g => [g.id, 0])), pts: 0 }; S.order.unshift(id); S.newId = id; S.biz = id;
+  if (instant) { S.screen = 'biz'; return; }
+  S.screen = V[S.v].joinTo === 'wallet' ? 'wallet' : 'biz';
+  S.anim = { kind: 'join', id }; render();
+  await wait(800); toast('Nasa Wallet mo na! ✓'); await wait(1000); S.anim = null; }
+async function closeQR() { const q = $('#view [data-qr]'); if (q) { q.classList.add('out'); await wait(450); } S.qr = false; }
+async function showQR(id, instant) { if (!S.cards[id]) return;
+  if (!(S.screen === 'biz' && S.biz === id)) { S.screen = 'biz'; S.biz = id; S.bTab = null; S.overlay = null; if (!instant) { render(); await wait(800); } }
+  S.qr = true; if (!instant) render(true); }
+async function give(id, basket, instant) { const b = BIZ[id], c = S.cards[id]; if (!c) return;
+  const before = clone(c), delta = { s: {}, pts: 0 }, qty = Object.values(basket).reduce((a, n) => a + n, 0);
+  b.goals.forEach(g => { const n = !g.item ? 1 : g.item === '*' ? qty : (basket[g.item] || 0); if (n) { delta.s[g.id] = n; c.s[g.id] = (c.s[g.id] || 0) + n; } });
+  if (!b.noPts) b.items.forEach(it => delta.pts += (basket[it.n] || 0) * (it.pts || 0)); c.pts += delta.pts;
+  const filled = b.goals.filter(g => (before.s[g.id] || 0) < g.need && c.s[g.id] >= g.need);
+  if (instant) { S.qr = false; S.screen = 'biz'; S.biz = id; if (filled.length) S.overlay = { id, goals: filled }; return; }
+  if (S.qr && S.screen === 'biz' && S.biz === id) await closeQR();
+  S.qr = false; S.screen = 'biz'; S.biz = id; S.bTab = null;
+  S.anim = { kind: 'give', id, before, delta, base: V[S.v].base, step: V[S.v].step }; render();
+  await wait(S.anim.total); S.anim = null;
+  if (filled.length) { S.overlay = { id, goals: filled, fresh: true }; render(); } }
+async function redeem(id, picks, instant) { const b = BIZ[id], c = S.cards[id], before = clone(c), names = [];
+  picks.forEach(p => { const [k, x] = p.split(':'); if (k === 'goal') { const g = b.goals.find(g => g.id === x); c.s[x] -= g.need; names.push(g.reward); } else { const r = b.rewards.find(r => r.id === x); c.pts -= r.cost; names.push(r.n); } });
+  if (instant) { S.overlay = null; S.qr = false; return; }
+  if (S.qr) await closeQR();
+  const ov = $('#view [data-overlay]'), st = V[S.v].stamp;
+  if (S.overlay && ov) { (st.sel ? $(st.sel, ov) : ov).insertAdjacentHTML('beforeend', st.html); await wait(1600); ov.classList.add('out'); await wait(480); }
+  S.overlay = null; S.screen = 'biz'; S.biz = id;
+  S.anim = { kind: 'redeem', id, before }; render(); toast('Redeemed · ' + names.join(' + '));
+  await wait(1400); S.anim = null; }
+async function dismiss() { const ov = $('#view [data-overlay]'); if (ov) { ov.classList.add('out'); await wait(450); } S.overlay = null; render(); }
+const BEATS = [
+  { n: "Scan Kapé Tayo's Join QR", who: 'iPhone camera', run: async () => { S.qr = false; S.overlay = null; S.screen = 'biz'; S.biz = 'kape'; S.bTab = null; render(); } },
+  { n: 'Tap Add to Wallet', who: 'iPhone', tap: 'join:kape', run: i => join('kape', i) },
+  { n: 'Show Card QR', who: 'iPhone', tap: 'qr:kape', run: i => showQR('kape', i) },
+  { n: 'Give: Iced Latte ×2 + Ensaymada', who: 'Counter mode', run: i => give('kape', { 'Iced Latte': 2, 'Ensaymada': 1 }, i) },
+  { n: 'Open Gupit Kanto', who: 'iPhone', tap: 'open:gupit', run: async i => { S.overlay = null; S.qr = false; if (!i && S.screen !== 'wallet') { S.screen = 'wallet'; render(); await wait(900); } S.screen = 'biz'; S.biz = 'gupit'; S.bTab = null; if (!i) render(); } },
+  { n: 'Show Card QR', who: 'iPhone', tap: 'qr:gupit', run: i => showQR('gupit', i) },
+  { n: 'Give: Haircut (the 10th Stamp)', who: 'Counter mode', run: i => give('gupit', { 'Haircut': 1 }, i) },
+  { n: 'Redeem: Free haircut + ₱50 off', who: 'Counter mode', run: i => redeem('gupit', ['goal:suki', 'pts:off50'], i) },
+  { n: 'Back to the Wallet', who: 'iPhone', tap: 'back:', run: async () => { S.overlay = null; S.qr = false; S.screen = 'wallet'; render(); } },
+];
+let busy = false;
+async function play(k) { if (busy || k >= BEATS.length) return; busy = true;
+  try { if (k !== S.beat) { if (k < S.beat) S = fresh(S.v); while (S.beat < k) { await BEATS[S.beat].run(true); S.beat++; } render(); await wait(S.overlay ? 1900 : 600); }
+    await BEATS[k].run(false); S.beat = k + 1; } finally { busy = false; panel(); } }
+function reset() { if (busy) return; S = fresh(S.v); render(); }
+async function act(k, x) {
+  const beat = BEATS[S.beat]; if (beat && beat.tap === `${k}:${k === 'back' ? '' : k === 'open' ? x : S.biz}`) return play(S.beat);
+  busy = true;
+  try {
+    if (k === 'open') { S.screen = 'biz'; S.biz = x; S.bTab = null; S.qr = false; S.overlay = null; render(); }
+    else if (k === 'back') { S.screen = 'wallet'; S.qr = false; S.overlay = null; render(); }
+    else if (k === 'join') await join(S.biz);
+    else if (k === 'qr') await showQR(S.biz);
+    else if (k === 'closeqr') { await closeQR(); render(true); }
+    else if (k === 'dismiss') await dismiss();
+    else if (k === 'tab') { S.bTab = x; render(true); }
+  } finally { busy = false; }
+}
+function go(d) { if (busy) return; S.v = KEYS[(KEYS.indexOf(S.v) + d + KEYS.length) % KEYS.length];
+  try { history.replaceState(null, '', '?variant=' + S.v); } catch (e) {} render(true); }
+
+document.addEventListener('click', e => {
+  const bt = e.target.closest('[data-beat]'); if (bt) return play(+bt.dataset.beat);
+  const a = e.target.closest('#view [data-act]'); if (!a || busy) return;
+  const [k, x] = a.dataset.act.split(':'); act(k, x);
+});
+document.addEventListener('scroll', e => { if (!e.target || e.target.id !== 'rail') return; const r = e.target, w = r.firstElementChild.offsetWidth + 14, i = Math.round(r.scrollLeft / w);
+  $$('.c-pager i', r.parentElement).forEach((d, j) => d.classList.toggle('on', j === i)); }, true);
+$('#prev').onclick = () => go(-1); $('#next').onclick = () => go(1);
+$('#nextbeat').onclick = () => play(S.beat); $('#reset').onclick = reset;
+$('#gp35').onchange = e => { opts.gp35 = e.target.checked; reset(); };
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1);
+  else if (e.key === 'n' || e.key === 'N' || e.key === ' ') { e.preventDefault(); play(S.beat); }
+  else if (e.key === 'r' || e.key === 'R') reset();
+});
+function fit() { const d = $('#device'); if (innerWidth <= 520) { d.style.zoom = ''; return; } d.style.zoom = Math.min(1, (innerHeight - 110) / 868).toFixed(3); }
+addEventListener('resize', fit); fit();
+render();
+if (+params.get('beat') > 0) play(Math.min(+params.get('beat'), BEATS.length) - 1); // ?beat=7 opens straight on beat 7
+</script>
+</body>
+</html>
