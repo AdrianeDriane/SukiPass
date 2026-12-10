@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PROTOTYPE · SukiPass brand directions</title>
+<!--
+  PROTOTYPE: throwaway, lives only on the prototype/brand-kit branch, never merged.
+  Question (wayfinder ticket "Brand kit: logo, palette and type"): what does SukiPass look like?
+  Plan: three brand directions on one page, switchable via ?variant=A|B|C, the floating
+  bottom bar, or the left/right arrow keys. Each direction shows its logo, palette, type,
+  Tailwind tokens, a Wallet screen and a Card screen, plus a Business-color stress test
+  for "does the shop's own color clash with SukiPass's chrome?".
+  Run: open this file in a browser (needs internet for Google Fonts).
+  Demo shops and the QR are placeholders; the real shops come from the storyline ticket.
+-->
+<link rel="icon" id="favicon" href="data:," />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=DM+Mono:wght@400;500&family=Fredoka:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+body{min-height:100vh;background:var(--page);color:var(--ink);font-family:var(--font-body);-webkit-font-smoothing:antialiased;padding-bottom:90px;transition:background .25s}
+
+/* ---------- variant token sets ---------- */
+body.v-A{--primary:#FFB12B;--primary-fill:#FFB12B;--accent:#2BB3C0;--ink:#1E2347;--paper:#FFF6E5;--surface:#FFFFFF;--line:#EBDCC0;--muted:#5E6283;--page:#FFEDD0;
+  --font-display:'Fredoka',ui-rounded,system-ui,sans-serif;--font-body:'Quicksand',ui-rounded,system-ui,sans-serif;--font-mono:ui-monospace,monospace;--dw:700;--r-panel:22px}
+body.v-B{--primary:#E8602C;--primary-fill:#E8602C;--accent:#C9A13B;--ink:#14254A;--paper:#F5EDDC;--surface:#FBF7EE;--line:#D9C9A6;--muted:#6E6452;--page:#EDE2CA;
+  --font-display:'Baloo 2',ui-rounded,system-ui,sans-serif;--font-body:'M PLUS Rounded 1c',ui-rounded,system-ui,sans-serif;--font-mono:'DM Mono',ui-monospace,monospace;--dw:800;--r-panel:10px;
+  --guilloche:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22' viewBox='0 0 120 22'%3E%3Cpath d='M0 11 C15 1 15 21 30 11 S45 1 60 11 S75 21 90 11 S105 1 120 11' fill='none' stroke='%23B99F6A' stroke-opacity='.28' stroke-width='.8'/%3E%3Cpath d='M0 11 C15 21 15 1 30 11 S45 21 60 11 S75 1 90 11 S105 21 120 11' fill='none' stroke='%23E8602C' stroke-opacity='.10' stroke-width='.8'/%3E%3C/svg%3E")}
+body.v-C{--primary:#FF7A3D;--primary-fill:linear-gradient(135deg,#FFB547 0%,#FF7A3D 55%,#FF4F6D 100%);--accent:#6C5CE7;--ink:#191D3A;--paper:#FFF7F1;--surface:#FFFFFF;--line:#F1E2D6;--muted:#6E6A80;--page:#FFEFE4;
+  --font-display:'Nunito',ui-rounded,system-ui,sans-serif;--font-body:'Nunito',ui-rounded,system-ui,sans-serif;--font-mono:ui-monospace,monospace;--dw:900;--r-panel:24px}
+
+/* ---------- harness (the brand sheet around the phones) ---------- */
+.top{max-width:1360px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.proto-tag{font:600 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;background:#0B0B0F;color:#fff;padding:7px 10px;border-radius:8px}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 28px 48px;display:grid;grid-template-columns:minmax(0,1fr) 690px;gap:28px;align-items:start}
+@media (max-width:1220px){.wrap{grid-template-columns:1fr}.stage{order:-1}}
+.sheet{display:flex;flex-direction:column;gap:22px;min-width:0}
+.stage{display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--surface);border-radius:var(--r-panel);padding:22px 24px}
+.panel h3{font-family:var(--font-display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;font-weight:700}
+.v-A .panel{border:2.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.v-B .panel{border:1px solid var(--line);background-image:var(--guilloche);box-shadow:0 1px 0 rgba(20,37,74,.06)}
+.v-C .panel{border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(25,29,58,.3)}
+.eyebrow{font:600 11px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.hero h1{font-family:var(--font-display);font-size:48px;line-height:1;font-weight:var(--dw);letter-spacing:-.01em}
+.hero h1 span{color:var(--muted);font-weight:500;font-size:.5em;letter-spacing:0}
+.hero p{margin-top:12px;font-size:16px;line-height:1.55;max-width:66ch}
+.hero .cost{margin-top:12px;font-size:13.5px;padding:8px 12px;border-radius:10px;background:var(--paper);display:inline-block}
+.lockup{display:flex;align-items:center;gap:.28em}
+.lockup .wm{font-family:var(--font-display);font-weight:var(--dw);letter-spacing:-.015em;line-height:1}
+.lockup .sub{display:block;font:500 .24em var(--font-mono);letter-spacing:.16em;margin-top:.35em;white-space:nowrap}
+.logo-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.tile{border-radius:calc(var(--r-panel) - 6px);min-height:136px;display:grid;place-items:center;padding:16px}
+.v-A .tile{border:2px solid var(--ink)}
+.t-paper{background:var(--paper)}.t-ink{background:var(--ink)}.t-primary{background:var(--primary-fill)}
+.fav-row{display:flex;align-items:flex-end;gap:22px;margin-top:18px;flex-wrap:wrap}
+.fav{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 11px ui-monospace,monospace;color:var(--muted)}
+.tabmock{display:flex;align-items:center;gap:8px;background:#E7E7EC;color:#222;border-radius:10px 10px 0 0;padding:9px 14px;font:500 12px system-ui,sans-serif;min-width:200px}
+.tabmock .x{margin-left:auto;opacity:.5}
+.appicon{width:60px;height:60px;border-radius:15px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.note{margin-top:14px;font-size:13px;line-height:1.5;color:var(--muted)}
+.seal-row{display:flex;align-items:center;gap:18px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.gradbar{height:38px;border-radius:12px;background:var(--primary-fill);margin-bottom:14px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.sw{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.sw .chip{height:64px;border-radius:12px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;font:700 16px var(--font-display);margin-bottom:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.sw .chip small{font:600 10px ui-monospace,monospace}
+.sw b{font-size:13px}
+.sw code{font:500 11px ui-monospace,monospace;color:var(--muted)}
+.sw span{color:var(--muted);line-height:1.35}
+.sw .chip span{color:inherit}
+.type-d{font-family:var(--font-display);font-weight:var(--dw);font-size:48px;line-height:1.02;letter-spacing:-.01em}
+.type-d2{font-family:var(--font-display);font-weight:600;font-size:24px;margin-top:8px}
+.type-b{font-size:15.5px;line-height:1.6;margin-top:14px;max-width:62ch}
+.type-n{display:flex;flex-wrap:wrap;gap:20px;margin-top:14px;font-family:var(--font-display);font-weight:var(--dw);font-size:26px}
+.type-u{margin-top:10px;font:500 14px var(--font-mono);letter-spacing:.12em}
+.type-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+.type-meta b{display:block}
+.type-meta a{color:var(--muted)}
+pre.tokens{font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:#0F1220;color:#E8EAF6;border-radius:12px;padding:16px;overflow:auto;white-space:pre}
+.copy{margin-top:10px;font:600 12px ui-monospace,monospace;padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--paper)}
+/* business-color stress test */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.cchip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;background:var(--paper);font:600 12.5px var(--font-body);border:1.5px solid transparent;cursor:pointer}
+.cchip i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.cchip.on{border-color:var(--ink)}
+.cchip input{width:22px;height:22px;border:0;padding:0;background:none;cursor:pointer}
+.rule{margin-top:14px;font-size:14px;line-height:1.55}
+.readout{margin-top:10px;font:500 11.5px/1.55 ui-monospace,monospace;color:var(--muted);background:var(--paper);padding:8px 10px;border-radius:8px}
+
+/* ---------- phones ---------- */
+.phones{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.phone{width:320px;height:680px;border-radius:48px;background:#0C0D11;padding:10px;box-shadow:0 30px 60px -24px rgba(10,12,30,.45),inset 0 0 0 1.5px #2A2C35}
+.screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--font-body);isolation:isolate}
+.status{position:absolute;top:0;left:0;right:0;height:44px;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:4px 24px 0 30px;font:600 14px/1 -apple-system,system-ui,sans-serif;pointer-events:none}
+.status .sb-r{display:flex;gap:6px;align-items:center}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.plabel{text-align:center;margin-top:10px;font:600 11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.blogo{border-radius:50%;display:grid;place-items:center;font-family:Georgia,'Times New Roman',serif;font-weight:700;flex:none;letter-spacing:-.02em}
+
+/* ---------- A · Selyo ---------- */
+.a-pad{padding:52px 16px 28px}
+.a-top{display:flex;align-items:center;gap:8px}
+.a-wm{font:700 19px var(--font-display);letter-spacing:-.01em}
+.a-av{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--accent);border:2.5px solid var(--ink);display:grid;place-items:center;font:700 14px var(--font-display)}
+.a-hi{font:700 30px/1.05 var(--font-display);margin-top:20px}
+.a-sub{font-weight:600;color:var(--muted);margin-top:4px;font-size:14px}
+.a-stack{margin-top:18px;display:flex;flex-direction:column}
+.a-card{position:relative;border:2.5px solid var(--ink);border-radius:20px;padding:12px 12px 14px;box-shadow:0 4px 0 var(--ink);min-height:150px}
+.a-card+.a-card{margin-top:-90px}
+.a-card.front{min-height:0}
+.a-card.front .a-cn b{white-space:normal}
+.a-ch{display:flex;align-items:center;gap:10px}
+.a-cn{display:flex;flex-direction:column;min-width:0;flex:1}
+.a-cn b{font:600 16px/1.15 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-cn span{font-size:12px;font-weight:600;opacity:.85}
+.a-pill{font:600 11.5px var(--font-display);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.a-dots{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 0;justify-items:center;margin-top:14px}
+.a-dot{border-radius:50%;border:2px dashed;display:grid;place-items:center}
+.a-dot.on{border:0}
+.a-foot{margin-top:12px;font-weight:700;font-size:13px}
+.a-pts{display:flex;align-items:baseline;gap:6px;margin-top:12px}
+.a-pts b{font:700 38px/1 var(--font-display)}
+.a-pts span{font-weight:700}
+.a-bar{height:10px;border-radius:99px;margin-top:10px;overflow:hidden}
+.a-bar i{display:block;height:100%;border-radius:99px}
+.a-btn{display:block;width:100%;margin-top:22px;background:var(--primary);color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px;padding:14px;font:600 17px var(--font-display)}
+.a-hint{text-align:center;font-size:12px;font-weight:600;color:var(--muted);margin-top:10px}
+.a-nav{display:flex;align-items:center;justify-content:space-between;font:600 16px var(--font-display)}
+.a-ib{width:38px;height:38px;border-radius:12px;border:2.5px solid var(--ink);background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 var(--ink);font-weight:700}
+.a-card.big{margin-top:16px}
+.a-reward{display:flex;gap:12px;align-items:center;margin-top:18px;background:var(--primary);border:2.5px solid var(--ink);border-radius:18px;padding:12px;box-shadow:0 4px 0 var(--ink);transform:rotate(-1.2deg)}
+.a-reward b{display:block;font:700 18px var(--font-display)}
+.a-reward span{font-size:13px;font-weight:600}
+.a-gift{width:42px;height:42px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;flex:none}
+.a-qr{margin-top:18px;background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:16px;text-align:center;box-shadow:0 4px 0 var(--ink)}
+.a-qrbox{display:inline-block;padding:6px;border-radius:12px;border:2px dashed var(--line)}
+.a-code{font:700 26px var(--font-display);letter-spacing:.08em;margin-top:6px}
+.a-qr p{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+
+/* ---------- B · Tatak ---------- */
+.b-scroll{background:var(--paper)}
+.b-cover{background:var(--ink);color:var(--paper);padding:56px 18px 22px;border-radius:0 0 18px 18px}
+.b-cov-row{display:flex;align-items:center;gap:12px}
+.b-cov-k{font:500 10px var(--font-mono);letter-spacing:.22em;color:var(--accent)}
+.b-cov-wm{font:800 30px/1 var(--font-display);margin-top:3px}
+.b-cov-m{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:16px;font:400 10.5px var(--font-mono);letter-spacing:.08em}
+.b-cov-m span{color:rgba(245,237,220,.55)}
+.b-cov-m b{font-weight:500}
+.b-pages{padding:16px 12px 26px;background-image:var(--guilloche)}
+.b-sec{font:500 10.5px var(--font-mono);letter-spacing:.18em;color:var(--muted);margin:0 2px 8px}
+.b-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 6px 8px 0;margin-bottom:8px;overflow:hidden}
+.b-tab{align-self:stretch;width:6px;flex:none;margin:-8px 0}
+.b-rc{flex:1;min-width:0}
+.b-rn{font:700 16.5px/1.15 var(--font-display)}
+.b-rk{font:400 10px var(--font-mono);letter-spacing:.08em;color:var(--muted);margin-top:2px}
+.b-dots{display:flex;gap:4px;margin-top:7px}
+.b-dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid}
+.b-minibar{height:5px;border-radius:9px;background:var(--line);margin-top:9px;overflow:hidden;width:120px}
+.b-minibar i{display:block;height:100%}
+.b-stamp{flex:none;mix-blend-mode:multiply;opacity:.93}
+.b-btn{display:block;width:100%;margin-top:12px;background:var(--ink);color:var(--paper);border-radius:999px;padding:14px;font:700 16px var(--font-display)}
+.b-topbar{background:var(--ink);color:var(--paper);padding:50px 14px 12px;display:flex;align-items:center;justify-content:space-between;font:500 10.5px var(--font-mono);letter-spacing:.16em}
+.b-ib{display:grid;place-items:center}
+.b-page{margin:14px 12px 24px;background-color:var(--surface);background-image:var(--guilloche);border:1px solid var(--line);border-radius:8px;padding:16px 14px;box-shadow:5px 5px 0 -1px var(--paper),5px 5px 0 0 var(--line)}
+.b-ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid var(--ink);padding-bottom:10px}
+.b-pk{font:500 10px var(--font-mono);letter-spacing:.18em;color:var(--muted)}
+.b-pn{font:800 24px/1.02 var(--font-display);margin-top:3px;max-width:170px}
+.b-count{text-align:right;font-family:var(--font-mono)}
+.b-count span{display:block;font-size:9.5px;letter-spacing:.18em;color:var(--muted)}
+.b-count b{font:500 20px var(--font-mono)}
+.b-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 2px;margin-top:14px;justify-items:center}
+.b-spot{width:62px;height:62px;display:grid;place-items:center}
+.b-empty{width:50px;height:50px;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;font:400 11px var(--font-mono);color:#A89A7C}
+.b-free{width:54px;height:54px;border-radius:50%;border:2px dashed var(--accent);display:grid;place-items:center;align-content:center;text-align:center;color:#8C6A12}
+.b-free b{font:800 13px/1 var(--font-display);letter-spacing:.06em}
+.b-free span{font:400 9px var(--font-mono)}
+.b-note{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;line-height:1.4}
+.b-heart{width:22px;height:22px;flex:none}
+.b-mrz{display:flex;gap:12px;align-items:center;margin-top:16px;padding-top:14px;border-top:1.5px dashed var(--line)}
+.b-qr{background:#FFFDF8;border:1px solid var(--line);border-radius:6px;padding:4px;flex:none;line-height:0}
+.b-mz{display:flex;flex-direction:column;gap:2px;min-width:0}
+.b-lbl{font:500 9px var(--font-mono);letter-spacing:.16em;color:var(--muted)}
+.b-code{font:800 26px/1.1 var(--font-display);letter-spacing:.04em}
+.b-mz code{font:400 9px var(--font-mono);letter-spacing:.1em;color:var(--muted);white-space:nowrap;overflow:hidden}
+
+/* ---------- C · Tiket ---------- */
+.c-scroll{background:var(--paper)}
+.c-hero{background:var(--primary-fill);padding:52px 16px 18px;border-radius:0 0 28px 28px}
+.c-row{display:flex;align-items:center;gap:8px}
+.c-wm{font:900 19px var(--font-display);letter-spacing:-.02em}
+.c-av{margin-left:auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;font:800 14px var(--font-display)}
+.c-hi{font:800 15px var(--font-display);margin-top:16px}
+.c-next{margin-top:10px;background:#fff;border-radius:20px;padding:14px;box-shadow:0 12px 24px -14px rgba(25,29,58,.5)}
+.c-lbl{font:800 10.5px var(--font-display);letter-spacing:.14em;color:var(--muted)}
+.c-nt{font:900 26px/1.05 var(--font-display);margin-top:4px;letter-spacing:-.01em}
+.c-ns{font-size:13px;color:var(--muted);margin-top:3px;font-weight:600}
+.c-bar{height:8px;border-radius:9px;background:var(--line);margin-top:10px;overflow:hidden}
+.c-bar i{display:block;height:100%;border-radius:9px}
+.c-qrbtn{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--ink);color:#fff;border-radius:999px;padding:11px;font:800 14px var(--font-display)}
+.c-sec{display:flex;align-items:center;justify-content:space-between;font:900 17px var(--font-display);padding:18px 16px 10px}
+.c-sec span{font:700 12px var(--font-display);color:var(--muted)}
+.c-rail{display:flex;gap:10px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}
+.c-rail::-webkit-scrollbar{display:none}
+.c-tix{flex:none;width:128px;background:#fff;border-radius:16px;box-shadow:0 8px 18px -12px rgba(25,29,58,.45)}
+.c-stub{padding:10px;height:84px;display:flex;flex-direction:column;justify-content:space-between;border-radius:16px 16px 0 0}
+.c-stub b{font:800 13px/1.15 var(--font-display)}
+.c-tb{padding:10px;border-top:2px dashed var(--line);position:relative}
+.c-tb::before,.c-tb::after{content:'';position:absolute;top:-8px;width:14px;height:14px;border-radius:50%;background:var(--paper)}
+.c-tb::before{left:-7px}.c-tb::after{right:-7px}
+.c-big{font:900 26px/1 var(--font-display)}
+.c-big small{font-size:14px;color:var(--muted)}
+.c-tb span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.c-feed{padding:0 16px}
+.c-fi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.c-fi b{display:block;font-weight:800}
+.c-fi span{color:var(--muted);font-weight:600;font-size:12px}
+.c-fi em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.c-tabbar{position:absolute;left:12px;right:12px;bottom:12px;height:62px;background:#fff;border-radius:22px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 10px 30px -10px rgba(25,29,58,.35);z-index:5;font:800 10.5px var(--font-display);color:var(--muted)}
+.c-tabbar span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.c-tabbar .on{color:var(--ink)}
+.c-tabbar .c-scan{width:58px;height:58px;border-radius:50%;background:var(--primary-fill);display:grid;place-items:center;margin-top:-28px;box-shadow:0 10px 20px -8px rgba(255,79,109,.7);border:4px solid #fff;color:var(--ink)}
+.c-pad{padding:52px 16px 24px}
+.c-nav{display:flex;align-items:center;justify-content:space-between;font:900 16px var(--font-display)}
+.c-ticket{margin-top:14px;background:#fff;border-radius:22px;box-shadow:0 18px 36px -20px rgba(25,29,58,.45)}
+.c-tstub{border-radius:22px 22px 0 0;padding:16px 16px 18px}
+.c-trow{display:flex;align-items:center;gap:12px}
+.c-trow b{display:block;font:900 19px/1.1 var(--font-display)}
+.c-trow span{font-size:12.5px;font-weight:700;opacity:.85}
+.c-chip{display:inline-block;margin-top:12px;font:800 10px var(--font-display);letter-spacing:.14em;border:1.5px solid;border-radius:999px;padding:4px 9px}
+.c-perf{position:relative;height:0;border-top:2px dashed var(--line);margin:0 16px}
+.c-perf::before,.c-perf::after{content:'';position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--paper)}
+.c-perf::before{left:-27px}.c-perf::after{right:-27px}
+.c-tbody{padding:16px}
+.c-count{display:flex;align-items:baseline;gap:8px}
+.c-count b{font:900 44px/1 var(--font-display)}
+.c-count span{font-weight:700;color:var(--muted)}
+.c-hearts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.c-h{aspect-ratio:1;position:relative;display:grid;place-items:center}
+.c-h em{position:absolute;top:38%;font:900 8.5px var(--font-display);letter-spacing:.08em;font-style:normal}
+.c-to{margin-top:12px;font-size:13.5px;font-weight:600}
+.c-tqr{display:flex;align-items:center;gap:14px;padding:16px}
+.c-tqr .q{line-height:0;flex:none}
+.c-code{display:block;font:900 22px var(--font-display);letter-spacing:.04em;white-space:nowrap}
+.c-mut{font-size:12px;color:var(--muted);font-weight:600}
+
+/* ---------- prototype switcher (not part of any design) ---------- */
+#switcher{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:4px;background:#0B0B0F;color:#fff;border-radius:999px;padding:6px;box-shadow:0 12px 30px -8px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);font:600 13px/1 -apple-system,system-ui,sans-serif}
+#switcher button{width:36px;height:36px;border-radius:50%;color:#fff;font-size:16px;display:grid;place-items:center}
+#switcher button:hover{background:rgba(255,255,255,.14)}
+#vlabel{padding:0 12px;min-width:260px;text-align:center;white-space:nowrap}
+#vlabel small{opacity:.55;font-weight:500;margin-left:6px}
+</style>
+</head>
+<body>
+<!-- shared SVG filters: the worn rubber-stamp ink used by direction B -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="stampink" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.8 1.75" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in" result="worn"/>
+    <feDisplacementMap in="worn" in2="noise" scale="1.3" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div id="app"></div>
+<div id="switcher" role="toolbar" aria-label="Prototype variant switcher">
+  <button id="prev" aria-label="Previous variant">&larr;</button>
+  <div id="vlabel"></div>
+  <button id="next" aria-label="Next variant">&rarr;</button>
+</div>
+
+<script>
+// ================= helpers =================
+const $ = (s, el = document) => el.querySelector(s);
+let _u = 0; const uid = () => 'u' + (++_u);
+const hexToRgb = h => { h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const rgbToHex = (r, g, b) => '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+const lum = h => { const [r, g, b] = hexToRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (a, b) => { const A = lum(a), B = lum(b); return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); };
+const best = (bg, dark, light = '#FFFFFF') => contrast(bg, dark) >= contrast(bg, light) ? dark : light;
+const hexA = (h, a) => { const [r, g, b] = hexToRgb(h); return `rgba(${r},${g},${b},${a})`; };
+const fmt = n => n.toFixed(1);
+function rgbToHsl(r, g, b) { r /= 255; g /= 255; b /= 255; const max = Math.max(r, g, b), min = Math.min(r, g, b); let h = 0, s = 0; const l = (max + min) / 2;
+  if (max !== min) { const d = max - min; s = l > .5 ? d / (2 - max - min) : d / (max + min);
+    h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+  return [h, s, l]; }
+function hslToRgb(h, s, l) { if (s === 0) return [l * 255, l * 255, l * 255]; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = t => { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; };
+  return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255]; }
+// Darken a color (keeping its hue) until it reaches `target` contrast on `bg`.
+function inkOn(color, bg, target = 3) { const [h, s, l0] = rgbToHsl(...hexToRgb(color)); let l = l0, out = color.toUpperCase();
+  while (contrast(out, bg) < target && l > 0.02) { l -= 0.02; out = rgbToHex(...hslToRgb(h, s, l)); } return out; }
+function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+const pad2 = n => String(n).padStart(2, '0');
+const php = n => n.toLocaleString('en-PH');
+const prog = b => b.mech === 'stamps' ? `${b.have}/${b.need} stamps` : `${php(b.pts)} pts`;
+const toGo = b => b.mech === 'stamps' ? b.need - b.have : b.goal - b.pts;
+
+// Placeholder Card QR: looks like a QR, isn't one.
+function qrSVG(seed, fg, bg, size) {
+  const N = 25, r = rng(seed), cells = [];
+  const finderZone = (x, y) => (x < 8 && y < 8) || (x >= N - 8 && y < 8) || (x < 8 && y >= N - 8);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (!finderZone(x, y) && r() > 0.52) cells.push(`M${x} ${y}h1v1h-1z`); }
+  const finder = (x, y) => `<path d="M${x} ${y}h7v7h-7z M${x + 1} ${y + 1}v5h5v-5z" fill="${fg}" fill-rule="evenodd"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="${fg}"/>`;
+  return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" width="${size}" height="${size}" shape-rendering="crispEdges" role="img" aria-label="Card QR (placeholder)"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="${bg}"/><path d="${cells.join('')}" fill="${fg}"/>${finder(0, 0)}${finder(N - 7, 0)}${finder(0, N - 7)}</svg>`;
+}
+
+const HEART = 'M32 43 C24 37.5 20.5 32.5 21 28.2 C21.4 24.6 24.2 22.6 27 22.8 C29.3 23 31 24.4 32 26.4 C33 24.4 34.7 23 37 22.8 C39.8 22.6 42.6 24.6 43 28.2 C43.5 32.5 40 37.5 32 43 Z';
+const heartSVG = (fill, stroke = 'none', sw = 0, dash = '') => `<svg viewBox="19 20.5 26 24.5" width="100%" height="100%"><path d="${HEART}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${dash ? `stroke-dasharray="${dash}"` : ''} stroke-linejoin="round"/></svg>`;
+
+const ICON = {
+  check: c => `<svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  gift: (c = 'currentColor', w = '58%') => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3.5-6-3.5-5.5-1S11 8 12 8zm0 0c1.5-3.5 6-3.5 5.5-1S13 8 12 8z"/></svg>`,
+  back: (c = 'currentColor') => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`,
+  qr: (c = 'currentColor') => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>`,
+  wallet: (c = 'currentColor') => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>`,
+  user: (c = 'currentColor') => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg>`,
+  scan: (c = 'currentColor') => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3M7 12h10"/></svg>`,
+};
+const statusBar = c => `<div class="status" style="color:${c}"><span>9:41</span><span class="sb-r"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor"/><rect x="22.5" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".45"/></svg></span></div>`;
+// A Business's own logo stand-in: initials in a serif, so it reads as "theirs", not SukiPass's.
+const bizLogo = (b, size, bg, fg, extra = '') => `<div class="blogo" style="width:${size}px;height:${size}px;background:${bg};color:${fg};font-size:${Math.round(size * .38)}px;${extra}">${b.initials}</div>`;
+
+// ================= placeholder demo data =================
+const BIZ = [
+  { id: 'tb', name: "Tita Bing's Milk Tea", initials: 'TB', kind: 'Milk tea', color: '#7A4A2A', mech: 'stamps', have: 9, need: 10, reward: 'Free large Wintermelon' },
+  { id: 'bk', name: 'Barbero ni Kuya', initials: 'BK', kind: 'Barbershop', color: '#C8312F', mech: 'stamps', have: 3, need: 6, reward: 'Free haircut' },
+  { id: 'ti', name: 'Tinta Ink Studio', initials: 'TI', kind: 'Tattoo studio', color: '#151515', mech: 'points', pts: 1250, goal: 2000, reward: '₱500 off a session' },
+  { id: 'kk', name: 'Kanto Kape', initials: 'KK', kind: 'Coffee', color: '#2F6B4F', mech: 'points', pts: 340, goal: 500, reward: 'Free iced latte' },
+];
+const PRESETS = [
+  { label: 'Shop brown', hex: '#7A4A2A' },
+  { label: 'Barber red', hex: '#D62828' },
+  { label: 'Same as SukiPass orange', hex: 'primary' },
+  { label: 'Same as ink navy', hex: 'ink' },
+  { label: 'Pastel pink', hex: '#F7C6D4' },
+  { label: 'Neon lime', hex: '#C4F23A' },
+  { label: 'Ube', hex: '#6B3FA0' },
+];
+const MONTHS = ['02 SET', '09 SET', '21 SET', '04 OKT', '12 OKT', '25 OKT', '07 NOB', '15 NOB', '28 NOB'];
+
+// ================= A · Selyo =================
+const A_INK = '#1E2347', A_PAPER = '#FFF6E5', A_MANGO = '#FFB12B';
+function perfPath(x0, y0, x1, y1, step, r) { // rectangle with postage-stamp perforations
+  const ps = (a, b) => { const o = []; for (let p = a + step; p <= b - step + .01; p += step) o.push(+p.toFixed(2)); return o; };
+  const xs = ps(x0, x1), ys = ps(y0, y1); let d = `M${x0} ${y0}`;
+  xs.forEach(p => d += ` L${p - r} ${y0} A${r} ${r} 0 0 0 ${p + r} ${y0}`); d += ` L${x1} ${y0}`;
+  ys.forEach(p => d += ` L${x1} ${p - r} A${r} ${r} 0 0 0 ${x1} ${p + r}`); d += ` L${x1} ${y1}`;
+  [...xs].reverse().forEach(p => d += ` L${p + r} ${y1} A${r} ${r} 0 0 0 ${p - r} ${y1}`); d += ` L${x0} ${y1}`;
+  [...ys].reverse().forEach(p => d += ` L${x0} ${p + r} A${r} ${r} 0 0 0 ${x0} ${p - r}`);
+  return d + ' Z';
+}
+function markA(size = 64, o = {}) {
+  const small = size <= 32, fill = o.on === 'primary' ? A_PAPER : A_MANGO;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64">
+    <path d="${perfPath(4, 4, 60, 60, 7, 2.6)}" fill="${fill}" stroke="${A_INK}" stroke-width="${small ? 3.2 : 2.5}" stroke-linejoin="round"/>
+    ${small ? '' : `<rect x="12" y="12" width="40" height="40" rx="6" fill="none" stroke="${A_INK}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".5"/>
+    <circle cx="18.8" cy="36" r="3.2" fill="#FF7E6B" opacity=".55"/><circle cx="45.2" cy="36" r="3.2" fill="#FF7E6B" opacity=".55"/>`}
+    <circle cx="24.5" cy="28" r="${small ? 4.4 : 3.8}" fill="${A_INK}"/><circle cx="39.5" cy="28" r="${small ? 4.4 : 3.8}" fill="${A_INK}"/>
+    <path d="M22.5 36.5 Q32 46.5 41.5 36.5" fill="none" stroke="${A_INK}" stroke-width="${small ? 5.4 : 4.4}" stroke-linecap="round"/>
+  </svg>`;
+}
+function aBody(b, t, dot) {
+  if (b.mech === 'stamps') {
+    let s = '';
+    for (let i = 0; i < b.need; i++) s += i < b.have
+      ? `<span class="a-dot on" style="width:${dot}px;height:${dot}px;background:${t}">${ICON.check(b.color)}</span>`
+      : `<span class="a-dot" style="width:${dot}px;height:${dot}px">${i === b.need - 1 ? ICON.gift(t) : ''}</span>`;
+    return `<div class="a-dots">${s}</div><div class="a-foot">${toGo(b)} more &rarr; ${b.reward}</div>`;
+  }
+  return `<div class="a-pts"><b>${php(b.pts)}</b><span>pts</span></div><div class="a-bar" style="background:${hexA(t, .28)}"><i style="width:${Math.round(b.pts / b.goal * 100)}%;background:${t}"></i></div><div class="a-foot">${php(toGo(b))} pts &rarr; ${b.reward}</div>`;
+}
+const aHead = (b, t) => `<div class="a-ch">${bizLogo(b, 38, t, b.color)}<div class="a-cn"><b>${b.name}</b><span>${b.kind}</span></div><span class="a-pill" style="background:${t};color:${b.color}">${prog(b)}</span></div>`;
+
+// ================= B · Tatak =================
+const B_INK = '#14254A', B_SUNSET = '#E8602C', B_GOLD = '#C9A13B', B_PAPER = '#F5EDDC', B_SURF = '#FBF7EE';
+function markB(size = 64, o = {}) {
+  const small = size <= 32, ink = o.ink || (o.on === 'primary' ? B_SURF : B_SUNSET);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64"><g transform="rotate(-10 32 32)" ${o.rough ? 'filter="url(#stampink)"' : ''}>
+    <circle cx="32" cy="32" r="${small ? 27.5 : 28}" fill="none" stroke="${ink}" stroke-width="${small ? 6 : 4}"/>
+    ${small ? '' : `<circle cx="32" cy="32" r="21.5" fill="none" stroke="${ink}" stroke-width="1.8"/>`}
+    <path d="${HEART}" fill="${ink}" transform="translate(32 32) scale(${small ? 1.15 : .92}) translate(-32 -33)"/>
+  </g></svg>`;
+}
+function sealB(size, ink, o = {}) {
+  const id = uid();
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="flex:none"><defs><path id="${id}" d="M32 32 m-23.5 0 a23.5 23.5 0 1 1 47 0 a23.5 23.5 0 1 1 -47 0"/></defs>
+    <g transform="rotate(${o.rot ?? -8} 32 32)" ${o.rough ? 'filter="url(#stampink)"' : ''}>
+    <circle cx="32" cy="32" r="30" fill="none" stroke="${ink}" stroke-width="2.4"/><circle cx="32" cy="32" r="18.5" fill="none" stroke="${ink}" stroke-width="1.4"/>
+    <text font-family="DM Mono, monospace" font-size="6" font-weight="500" fill="${ink}"><textPath href="#${id}" textLength="145" lengthAdjust="spacing">SUKIPASS ★ SUKI KA NAMIN ★ EST. 2026 ★ </textPath></text>
+    <path d="${HEART}" fill="${ink}" transform="translate(32 32) scale(.6) translate(-32 -33)"/></g></svg>`;
+}
+// A Business's entry stamp, in that Business's ink.
+function bStamp(b, ink, size, rot, date) {
+  const id = uid(), n = b.name.toUpperCase().replace(/'/g, '’'), ring = n.length < 14 ? `${n} ★ ${n} ★ ` : `${n} ★ `;
+  return `<svg class="b-stamp" width="${size}" height="${size}" viewBox="0 0 64 64" style="transform:rotate(${rot}deg)"><defs><path id="${id}" d="M32 32 m-22 0 a22 22 0 1 1 44 0 a22 22 0 1 1 -44 0"/></defs>
+    <g filter="url(#stampink)"><circle cx="32" cy="32" r="29" fill="none" stroke="${ink}" stroke-width="2.6"/><circle cx="32" cy="32" r="17.5" fill="none" stroke="${ink}" stroke-width="1.4"/>
+    <text font-family="DM Mono, monospace" font-size="6.2" font-weight="500" fill="${ink}"><textPath href="#${id}" textLength="134" lengthAdjust="spacing">${ring}</textPath></text>
+    <text x="32" y="32" text-anchor="middle" fill="${ink}" font-family="Georgia, serif" font-weight="700" font-size="12.5">${b.initials}</text>
+    <text x="32" y="40.5" text-anchor="middle" fill="${ink}" font-family="DM Mono, monospace" font-size="5.6">${date}</text></g></svg>`;
+}
+function bMini(b, ink) {
+  if (b.mech === 'stamps') { let s = ''; for (let i = 0; i < b.need; i++) s += `<i style="border-color:${ink};${i < b.have ? `background:${ink}` : ''}"></i>`; return `<div class="b-dots">${s}</div>`; }
+  return `<div class="b-minibar"><i style="width:${Math.round(b.pts / b.goal * 100)}%;background:${ink}"></i></div>`;
+}
+
+// ================= C · Tiket =================
+const C_INK = '#191D3A', C_PAPER = '#FFF7F1';
+function markC(size = 64, o = {}) {
+  const id = uid(), solid = o.on === 'primary' ? '#FFFFFF' : null;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64"><defs>
+    <linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB547"/><stop offset=".55" stop-color="#FF7A3D"/><stop offset="1" stop-color="#FF4F6D"/></linearGradient>
+    <mask id="m${id}"><rect width="64" height="64" fill="#fff"/><circle cx="6" cy="32" r="6.5" fill="#000"/><circle cx="58" cy="32" r="6.5" fill="#000"/>
+    <path d="${HEART}" fill="#000" transform="translate(32 32) scale(.78) translate(-32 -33)"/></mask></defs>
+    <g transform="rotate(-12 32 32)"><rect x="6" y="12" width="52" height="40" rx="9" fill="${solid || `url(#g${id})`}" mask="url(#m${id})"/></g></svg>`;
+}
+
+// ================= the three directions =================
+const V = {
+  A: {
+    key: 'A', name: 'Selyo', sub: 'the sticker stamp', primary: A_MANGO, ink: A_INK,
+    concept: 'Loud, flat and friendly, like a sheet of stickers. The mark is a smiling postage stamp. Thick ink outlines and hard offset shadows make everything feel stuck-on and tappable. It is the most playful of the three: SukiPass stays quiet cream and ink, and each Business\'s color does the heavy lifting on its own Card.',
+    cost: '<b>Build cost: low.</b> Borders and hard shadows are plain Tailwind. The only custom SVG is the mark.',
+    rule: '<b>The Business owns the whole Card.</b> Its color fills the Card edge to edge. Text, Stamps and chips flip to white or ink, whichever reads better. The thick ink outline keeps even a cream or pastel Card visible. SukiPass stays cream and ink around it, and mango only appears on SukiPass\'s own buttons, so an orange shop doesn\'t fight the chrome.',
+    fonts: [{ role: 'Display', family: 'Fredoka', w: '600, 700', tw: 'display', nf: 'Fredoka' }, { role: 'Body', family: 'Quicksand', w: '500, 600, 700', tw: 'sans', nf: 'Quicksand' }],
+    palette: [
+      { t: 'primary', n: 'Mango', h: '#FFB12B', u: 'Buttons (ink text), the mark' },
+      { t: 'primary-deep', n: 'Ripe mango', h: '#F28C0F', u: 'Pressed states, mango on mango' },
+      { t: 'accent', n: 'Dagat', h: '#2BB3C0', u: 'Second color: avatars, tags (ink text)' },
+      { t: 'ink', n: 'Ink navy', h: '#1E2347', u: 'Text, outlines, hard shadows' },
+      { t: 'paper', n: 'Cream', h: '#FFF6E5', u: 'App background' },
+      { t: 'surface', n: 'White', h: '#FFFFFF', u: 'Sheets, the QR panel' },
+      { t: 'line', n: 'Sand', h: '#EBDCC0', u: 'Hairlines, empty slots' },
+      { t: 'muted', n: 'Dusk', h: '#5E6283', u: 'Secondary text' },
+      { t: 'success', n: 'Calamansi', h: '#2F9E44', u: 'Stamp landed, Redeemed' },
+      { t: 'error', n: 'Sili', h: '#E5484D', u: 'Errors, wrong code' },
+    ],
+    extraTheme: '  --radius-card: 20px;\n  --shadow-sticker: 0 4px 0 var(--color-ink);',
+    mark: markA,
+    lockup(mode, s = 52) { const d = mode === 'dark'; return `<div class="lockup" style="font-size:${s}px">${markA(s)}<span class="wm" style="font-size:${Math.round(s * .66)}px;color:${d ? A_PAPER : A_INK}">Suki<span style="color:${d ? A_MANGO : 'inherit'}">Pass</span></span></div>`; },
+    appIcon: () => `<div class="appicon" style="background:${A_PAPER}">${markA(46)}</div>`,
+    extraLogo: '',
+    wallet(biz) {
+      const stack = [...biz.slice(1), biz[0]].map((b, i, arr) => { const t = best(b.color, A_INK), front = i === arr.length - 1;
+        return `<div class="a-card${front ? ' front' : ''}" style="background:${b.color};color:${t};z-index:${i + 1}">${aHead(b, t)}${front ? aBody(b, t, 30) : ''}</div>`; }).join('');
+      return `${statusBar(A_INK)}<div class="scroll"><div class="a-pad">
+        <div class="a-top">${markA(30)}<span class="a-wm">SukiPass</span><span class="a-av">A</span></div>
+        <h1 class="a-hi">Kumusta, Ana!</h1><p class="a-sub">4 Cards · 1 Reward almost yours</p>
+        <div class="a-stack">${stack}</div>
+        <button class="a-btn">+ Add a Card</button><p class="a-hint">or scan a shop's Join QR with your camera</p></div></div>`;
+    },
+    card(b) { const t = best(b.color, A_INK);
+      return `${statusBar(A_INK)}<div class="scroll"><div class="a-pad">
+        <div class="a-nav"><span class="a-ib">${ICON.back(A_INK)}</span><span>My Card</span><span class="a-ib">&middot;&middot;&middot;</span></div>
+        <div class="a-card front big" style="background:${b.color};color:${t}">${aHead(b, t)}${aBody(b, t, 38)}</div>
+        <div class="a-reward"><span class="a-gift">${ICON.gift(A_INK, '60%')}</span><div><b>Isang stamp na lang!</b><span>One more Stamp &rarr; ${b.reward}</span></div></div>
+        <div class="a-qr"><div class="a-qrbox">${qrSVG(11, A_INK, '#FFFFFF', 150)}</div><div class="a-code">SK-4F7Q</div><p>Ipakita sa counter · Show this at the counter</p></div>
+      </div></div>`; },
+    readout(c) { const t = best(c, A_INK);
+      return `Card fill ${c} &rarr; text ${t === A_INK ? 'ink' : 'white'} at ${fmt(contrast(c, t))}:1<br>Card vs cream page ${fmt(contrast(c, A_PAPER))}:1 (the ink outline carries it when this is low)`; },
+  },
+
+  B: {
+    key: 'B', name: 'Tatak', sub: 'the passport', primary: B_SUNSET, ink: B_INK,
+    concept: 'The Wallet is the Member\'s suki passport. SukiPass is the navy cover and the paper. Each Business stamps its own ink onto its page, dated and slightly crooked, like a real entry stamp. It is the warmest and most crafted of the three, and it leans hardest into the "Pass" in SukiPass.',
+    cost: '<b>Build cost: medium.</b> One reusable stamp SVG (with arc text), a CSS paper texture and an ink filter. Cheap once built, but it needs care to look right on stage.',
+    rule: '<b>SukiPass owns the paper; the Business owns the ink.</b> Every Card is the same passport page, so the chrome never changes. The shop\'s color only appears as its stamp ink and page tab. A color that is too light gets darkened (same hue) until it reads on paper at 3:1, so a pastel shop still gets legible Stamps.',
+    fonts: [{ role: 'Display', family: 'Baloo 2', w: '700, 800', tw: 'display', nf: 'Baloo_2' }, { role: 'Body', family: 'M PLUS Rounded 1c', w: '400, 500, 700', tw: 'sans', nf: 'M_PLUS_Rounded_1c' }, { role: 'Utility (codes, dates)', family: 'DM Mono', w: '400, 500', tw: 'mono', nf: 'DM_Mono', mono: true }],
+    palette: [
+      { t: 'primary', n: 'Sunset ink', h: '#E8602C', u: 'SukiPass stamps, the seal, big highlights' },
+      { t: 'primary-deep', n: 'Burnt sunset', h: '#B8421A', u: 'Orange text on paper' },
+      { t: 'ink', n: 'Cover navy', h: '#14254A', u: 'Text, the passport cover, buttons' },
+      { t: 'accent', n: 'Foil gold', h: '#C9A13B', u: 'Cover seal, Reward spots (decor only)' },
+      { t: 'paper', n: 'Passport paper', h: '#F5EDDC', u: 'App background' },
+      { t: 'surface', n: 'Page', h: '#FBF7EE', u: 'Card pages, sheets' },
+      { t: 'line', n: 'Fold', h: '#D9C9A6', u: 'Rules, perforations' },
+      { t: 'muted', n: 'Pencil', h: '#6E6452', u: 'Secondary text, codes' },
+      { t: 'success', n: 'Visa green', h: '#3B8B4E', u: 'Stamp landed, Redeemed' },
+      { t: 'error', n: 'Denied red', h: '#C2362B', u: 'Errors, wrong code' },
+    ],
+    extraTheme: '  --radius-card: 8px;',
+    mark: markB,
+    lockup(mode, s = 52) { const d = mode === 'dark'; return `<div class="lockup" style="font-size:${s}px">${markB(s)}<span><span class="wm" style="font-size:${Math.round(s * .7)}px;color:${d ? B_PAPER : B_INK}">SukiPass</span>${s >= 40 ? `<span class="sub" style="color:${d ? B_GOLD : '#6E6452'}">PASAPORTE NG SUKI</span>` : ''}</span></div>`; },
+    appIcon: () => `<div class="appicon" style="background:${B_INK}">${markB(46, { ink: B_GOLD })}</div>`,
+    extraLogo: `<div class="seal-row">${sealB(104, B_SUNSET, { rough: true })}${sealB(104, B_INK, { rough: true, rot: 6 })}<p class="note" style="margin:0">The seal is a flourish, not the logo: stamp it on Rewards, empty states and the Wallet cover. The worn-ink look is one SVG filter.</p></div>`,
+    wallet(biz) {
+      const rots = [-12, 9, -5, 14];
+      const rows = biz.map((b, i) => { const ink = inkOn(b.color, B_SURF, 3);
+        return `<div class="b-row"><i class="b-tab" style="background:${ink}"></i><div class="b-rc"><div class="b-rn">${b.name}</div><div class="b-rk">${b.kind.toUpperCase()} · ${b.mech === 'stamps' ? `${pad2(b.have)}/${pad2(b.need)} STAMPS` : `${php(b.pts)} PTS`}</div>${bMini(b, ink)}</div>${bStamp(b, ink, 56, rots[i], MONTHS[8 - i])}</div>`; }).join('');
+      return `${statusBar(B_PAPER)}<div class="scroll b-scroll">
+        <div class="b-cover"><div class="b-cov-row">${sealB(48, B_GOLD)}<div><div class="b-cov-k">PASAPORTE NG SUKI</div><div class="b-cov-wm">SukiPass</div></div></div>
+          <div class="b-cov-m"><span>MEMBER</span><b>ANA REYES</b><span>NO.</span><b>SP-0420-7781</b></div></div>
+        <div class="b-pages"><div class="b-sec">MGA PAHINA · ${biz.length} CARDS</div>${rows}<button class="b-btn">Mag-scan ng Join QR</button></div></div>`;
+    },
+    card(b) { const ink = inkOn(b.color, B_SURF, 3), r = rng(42); let spots = '';
+      for (let i = 0; i < b.need; i++) {
+        if (i < b.have) { const rot = Math.round((r() - .5) * 36), dx = Math.round((r() - .5) * 8), dy = Math.round((r() - .5) * 8);
+          spots += `<div class="b-spot" style="transform:translate(${dx}px,${dy}px)">${bStamp(b, ink, 62, rot, MONTHS[i] || '01 DIS')}</div>`; }
+        else if (i === b.need - 1) spots += `<div class="b-spot"><div class="b-free"><b>LIBRE</b><span>${pad2(i + 1)}</span></div></div>`;
+        else spots += `<div class="b-spot"><div class="b-empty">${pad2(i + 1)}</div></div>`;
+      }
+      return `${statusBar(B_PAPER)}<div class="scroll b-scroll">
+        <div class="b-topbar"><span class="b-ib">${ICON.back(B_PAPER)}</span><span>PAHINA 01 / 04</span>${markB(24, { ink: B_GOLD })}</div>
+        <div class="b-page">
+          <div class="b-ph"><div><div class="b-pk">${b.kind.toUpperCase()}</div><div class="b-pn">${b.name}</div></div><div class="b-count"><span>STAMPS</span><b>${pad2(b.have)}/${b.need}</b></div></div>
+          <div class="b-grid">${spots}</div>
+          <div class="b-note"><span class="b-heart">${heartSVG(ink)}</span><span><b>Isa na lang!</b> One more Stamp for a ${b.reward.toLowerCase()}.</span></div>
+          <div class="b-mrz"><div class="b-qr">${qrSVG(11, B_INK, '#FFFDF8', 108)}</div><div class="b-mz"><span class="b-lbl">CARD QR · CODE</span><b class="b-code">SK-4F7Q</b><code>P&lt;SUKI&lt;REYES&lt;&lt;ANA&lt;&lt;&lt;&lt;&lt;&lt;</code><code>SP04207781&lt;${b.initials}${pad2(b.have)}&lt;${b.need}&lt;&lt;&lt;</code></div></div>
+        </div></div>`; },
+    readout(c) { const adj = inkOn(c, B_SURF, 3);
+      return `Stamp ink ${adj}${adj !== c ? ` (darkened from ${c} to reach 3:1)` : ' (used as-is)'}<br>${fmt(contrast(adj, B_SURF))}:1 on the page`; },
+  },
+
+  C: {
+    key: 'C', name: 'Tiket', sub: 'the punched ticket', primary: '#FF7A3D', ink: C_INK,
+    concept: 'Clean and modern, closer to a friendly fintech app with a sunset glow. The mark is a ticket with a heart punched through it, a nod to the old paper loyalty card. SukiPass owns the sunset header. Each Card is a ticket whose stub belongs to the Business. It is the calmest of the three and the one that best survives a rushed build.',
+    cost: '<b>Build cost: lowest.</b> A gradient, soft shadows, a dashed line with two notches, and one heart SVG.',
+    rule: '<b>Split ticket.</b> The Business owns the stub at the top of its Card, in full color with white or ink text. SukiPass owns the white body, the QR and the sunset header. The shop\'s color is fenced into one band, so it can be anything. Stamp hearts reuse it, darkened if needed to read on white.',
+    fonts: [{ role: 'Display', family: 'Nunito', w: '800, 900', tw: 'display', nf: 'Nunito' }, { role: 'Body', family: 'Nunito', w: '400, 600, 700', tw: 'sans', nf: 'Nunito' }],
+    palette: [
+      { t: 'primary', n: 'Sunset', h: '#FF7A3D', u: 'Gradient middle; solid fallback' },
+      { t: 'primary-from', n: 'Mango', h: '#FFB547', u: 'Gradient start' },
+      { t: 'primary-to', n: 'Guava', h: '#FF4F6D', u: 'Gradient end' },
+      { t: 'ink', n: 'Night navy', h: '#191D3A', u: 'Text, buttons, text on the gradient' },
+      { t: 'accent', n: 'Ube', h: '#6C5CE7', u: 'Points, badges (white text)' },
+      { t: 'paper', n: 'Blush', h: '#FFF7F1', u: 'App background' },
+      { t: 'surface', n: 'White', h: '#FFFFFF', u: 'Tickets, sheets' },
+      { t: 'line', n: 'Peach line', h: '#F1E2D6', u: 'Hairlines, perforations' },
+      { t: 'muted', n: 'Slate', h: '#6E6A80', u: 'Secondary text' },
+      { t: 'success', n: 'Pandan', h: '#1FA971', u: 'Stamp landed, Redeemed' },
+      { t: 'error', n: 'Sili', h: '#E5484D', u: 'Errors, wrong code' },
+    ],
+    extraTheme: '  --radius-card: 22px;\n  /* bg-linear-135 from-primary-from via-primary to-primary-to */',
+    mark: markC,
+    lockup(mode, s = 52) { const d = mode === 'dark'; return `<div class="lockup" style="font-size:${s}px">${markC(s)}<span class="wm" style="font-size:${Math.round(s * .66)}px;color:${d ? '#FFFFFF' : C_INK}">SukiPass</span></div>`; },
+    appIcon: () => `<div class="appicon" style="background:linear-gradient(135deg,#FFB547,#FF7A3D 55%,#FF4F6D)">${markC(48, { on: 'primary' })}</div>`,
+    extraLogo: '',
+    wallet(biz) { const nb = biz[0], left = toGo(nb);
+      const tix = biz.map(b => { const t = best(b.color, C_INK), pale = contrast(b.color, '#FFFFFF') < 1.4;
+        return `<div class="c-tix"><div class="c-stub" style="background:${b.color};color:${t};${pale ? 'box-shadow:inset 0 0 0 1px #E6D5C8' : ''}">${bizLogo(b, 30, t, b.color)}<b>${b.name}</b></div><div class="c-tb"><div class="c-big">${b.mech === 'stamps' ? `${b.have}<small>/${b.need}</small>` : php(b.pts)}</div><span>${b.mech === 'stamps' ? 'stamps' : 'points'} · ${php(toGo(b))} to go</span></div></div>`; }).join('');
+      const feed = [[biz[1], '+1 Stamp', 'Kahapon'], [biz[2], '+120 points', 'Nov 28'], [biz[3], 'Redeemed a free iced latte', 'Nov 20']]
+        .map(([b, txt, when]) => `<div class="c-fi">${bizLogo(b, 32, b.color, best(b.color, C_INK))}<div><b>${txt}</b><span>${b.name}</span></div><em>${when}</em></div>`).join('');
+      return `${statusBar(C_INK)}<div class="scroll c-scroll">
+        <div class="c-hero"><div class="c-row">${markC(30)}<b class="c-wm">SukiPass</b><span class="c-av">A</span></div>
+          <p class="c-hi">Hi, Ana!</p>
+          <div class="c-next"><span class="c-lbl">NEXT REWARD</span><div class="c-nt">${left} stamp${left > 1 ? 's' : ''} away</div><div class="c-ns">${nb.reward} · ${nb.name}</div>
+            <div class="c-bar"><i style="width:${nb.have / nb.need * 100}%;background:${inkOn(nb.color, '#FFFFFF', 3)}"></i></div>
+            <button class="c-qrbtn">${ICON.qr('#fff')} Show Card QR</button></div></div>
+        <div class="c-sec">Your Cards <span>${biz.length}</span></div><div class="c-rail">${tix}</div>
+        <div class="c-sec">Recent</div><div class="c-feed">${feed}</div><div style="height:96px"></div></div>
+        <nav class="c-tabbar"><span class="on">${ICON.wallet()}Wallet</span><span class="c-scan">${ICON.scan()}</span><span>${ICON.user()}Me</span></nav>`;
+    },
+    card(b) { const t = best(b.color, C_INK), hi = inkOn(b.color, '#FFFFFF', 3), pale = contrast(b.color, '#FFFFFF') < 1.4; let hs = '';
+      for (let i = 0; i < b.need; i++) hs += i < b.have ? `<div class="c-h">${heartSVG(hi)}</div>`
+        : i === b.need - 1 ? `<div class="c-h">${heartSVG('none', hi, 1.6, '2.4 2')}<em style="color:${hi}">FREE</em></div>`
+        : `<div class="c-h">${heartSVG('none', '#E2D2C4', 1.6)}</div>`;
+      return `${statusBar(C_INK)}<div class="scroll c-scroll"><div class="c-pad">
+        <div class="c-nav">${ICON.back(C_INK)}<span>Card</span><span style="width:22px"></span></div>
+        <div class="c-ticket">
+          <div class="c-tstub" style="background:${b.color};color:${t};${pale ? 'box-shadow:inset 0 0 0 1px #E6D5C8' : ''}"><div class="c-trow">${bizLogo(b, 46, t, b.color)}<div><b>${b.name}</b><span>${b.kind}</span></div></div><span class="c-chip" style="border-color:${hexA(t, .5)}">STAMP CARD</span></div>
+          <div class="c-perf"></div>
+          <div class="c-tbody"><div class="c-count"><b>${b.have}</b><span>of ${b.need} stamps</span></div><div class="c-hearts">${hs}</div><p class="c-to">${toGo(b)} more &rarr; <b>${b.reward}</b></p></div>
+          <div class="c-perf"></div>
+          <div class="c-tqr"><div class="q">${qrSVG(11, C_INK, '#FFFFFF', 112)}</div><div><span class="c-lbl">CARD QR</span><b class="c-code">SK-4F7Q</b><span class="c-mut">Show this at the counter</span></div></div>
+        </div></div></div>`; },
+    readout(c) { const t = best(c, C_INK), h = inkOn(c, '#FFFFFF', 3);
+      return `Stub ${c} &rarr; text ${t === C_INK ? 'ink' : 'white'} at ${fmt(contrast(c, t))}:1<br>Stamp hearts ${h}${h !== c ? ' (darkened)' : ''} at ${fmt(contrast(h, '#FFFFFF'))}:1 on white`; },
+  },
+};
+const KEYS = Object.keys(V);
+
+// ================= brand sheet =================
+function tokensText(v) {
+  const fam = f => `"${f.family}", ${f.mono ? 'ui-monospace, monospace' : 'ui-rounded, system-ui, sans-serif'}`;
+  const nf = [...new Set(v.fonts.map(f => f.nf))].join(', ');
+  return `/* web/app/globals.css (Tailwind v4) */
+@import "tailwindcss";
+
+@theme {
+${v.palette.map(p => `  --color-${p.t}: ${p.h};`).join('\n')}
+${v.fonts.map(f => `  --font-${f.tw}: ${fam(f)};`).join('\n')}
+${v.extraTheme}
+}
+
+/* web/app/layout.tsx */
+// import { ${nf} } from "next/font/google";`;
+}
+function sheet(v) {
+  const favs = [16, 24, 32, 48].map(n => `<div class="fav"><div style="line-height:0">${v.mark(n)}</div><span>${n}px</span></div>`).join('');
+  const sw = v.palette.map(p => { const t = best(p.h, v.ink);
+    return `<div class="sw"><div class="chip" style="background:${p.h};color:${t}"><span>Aa</span><small>${fmt(contrast(p.h, t))}:1</small></div><b>${p.n}</b><code>${p.t} · ${p.h}</code><span>${p.u}</span></div>`; }).join('');
+  const meta = v.fonts.map(f => `<div><b>${f.role}: ${f.family}</b><span style="font-family:'${f.family}'">${f.w}</span> · <a href="https://fonts.google.com/specimen/${f.family.replace(/ /g, '+')}" target="_blank" rel="noopener">Google Fonts</a></div>`).join('');
+  return `
+  <section class="panel hero"><div class="eyebrow">Direction ${v.key} of ${KEYS.length}</div>
+    <h1>${v.name} <span>· ${v.sub}</span></h1><p>${v.concept}</p><div class="cost">${v.cost}</div></section>
+  <section class="panel"><h3>Logo</h3>
+    <div class="logo-grid"><div class="tile t-paper">${v.lockup('light', 40)}</div><div class="tile t-ink">${v.lockup('dark', 40)}</div><div class="tile t-primary">${v.mark(72, { on: 'primary' })}</div></div>
+    <div class="fav-row">${favs}<div class="fav">${v.appIcon()}<span>home screen</span></div><div class="fav"><div class="tabmock">${v.mark(16)}<span>SukiPass · Wallet</span><span class="x">&times;</span></div><span>browser tab</span></div></div>
+    <p class="note">The mark is pure SVG paths, so the same file is the favicon (this tab's icon is it). The wordmark is set live in ${v.fonts[0].family}; outline it only if a standalone logo file is needed.</p>
+    ${v.extraLogo}</section>
+  <section class="panel"><h3>Palette</h3>${v.key === 'C' ? '<div class="gradbar"></div>' : ''}<div class="swatches">${sw}</div>
+    <p class="note">Each chip shows the text color that reads best on it (ink or white) and its WCAG contrast ratio.</p></section>
+  <section class="panel"><h3>Type</h3>
+    <div class="type-d">Isang stamp na lang!</div><div class="type-d2">Libreng milk tea para sa suki.</div>
+    <p class="type-b">Ipakita ang Card QR sa counter para makakuha ng Stamp. Show your Card QR at the counter to collect a Stamp; ten Stamps unlock a free large Wintermelon at Tita Bing's.</p>
+    <div class="type-n"><span>₱500</span><span>1,250 pts</span><span>9/10</span><span>SK-4F7Q</span></div>
+    ${v.fonts.some(f => f.mono) ? '<div class="type-u">SP-0420-7781 · 28 NOB 2026 · P&lt;SUKI&lt;REYES</div>' : ''}
+    <div class="type-meta">${meta}</div></section>
+  <section class="panel"><h3>Tailwind tokens</h3><pre class="tokens" id="tokens">${tokensText(v).replace(/</g, '&lt;')}</pre><button class="copy" data-copy>Copy tokens</button></section>`;
+}
+
+// ================= state + render =================
+const state = { v: 'A', preset: 0, custom: '#3A86FF' };
+{ const q = new URLSearchParams(location.search).get('variant') || (location.hash.match(/variant=([A-Z])/) || [])[1]; if (KEYS.includes(q)) state.v = q; }
+const resolve = (hex, v) => (hex === 'primary' ? v.primary : hex === 'ink' ? v.ink : hex).toUpperCase();
+const featuredColor = v => state.preset === -1 ? state.custom.toUpperCase() : resolve(PRESETS[state.preset].hex, v);
+
+function render() {
+  const v = V[state.v];
+  document.body.className = 'v-' + v.key;
+  const chips = PRESETS.map((p, i) => `<button class="cchip${state.preset === i ? ' on' : ''}" data-preset="${i}"><i style="background:${resolve(p.hex, v)}"></i>${p.label}</button>`).join('');
+  $('#app').innerHTML = `
+    <header class="top">${v.lockup('light', 34)}<div class="proto-tag">Prototype · throwaway · brand directions</div></header>
+    <main class="wrap"><div class="sheet">${sheet(v)}</div>
+      <aside class="stage">
+        <section class="panel"><h3>A Business's color on its Card: try to break it</h3>
+          <div class="chips">${chips}<label class="cchip${state.preset === -1 ? ' on' : ''}" id="customchip"><input type="color" id="custom" value="${state.custom}">Pick any</label></div>
+          <p class="rule">${v.rule}</p><p class="readout" id="readout"></p></section>
+        <div class="phones" id="phones"></div>
+      </aside></main>`;
+  $('#vlabel').innerHTML = `${v.key} · ${v.name}<small>${v.sub} &nbsp;←/→</small>`;
+  $('#favicon').href = 'data:image/svg+xml,' + encodeURIComponent(v.mark(32));
+  document.title = `PROTOTYPE · ${v.key} ${v.name} · SukiPass brand`;
+  renderPhones();
+}
+function renderPhones() {
+  const v = V[state.v], c = featuredColor(v), biz = BIZ.map((b, i) => i === 0 ? { ...b, color: c } : b);
+  const phone = (label, inner) => `<div><div class="phone"><div class="screen">${inner}</div></div><div class="plabel">${label}</div></div>`;
+  $('#phones').innerHTML = phone('Wallet', v.wallet(biz)) + phone('Card', v.card(biz[0]));
+  $('#readout').innerHTML = `Featured Card (Tita Bing's): ${v.readout(c)}`;
+  document.querySelectorAll('.cchip').forEach(el => el.classList.toggle('on', el.dataset.preset ? +el.dataset.preset === state.preset : state.preset === -1));
+}
+function go(d) {
+  const i = (KEYS.indexOf(state.v) + d + KEYS.length) % KEYS.length; state.v = KEYS[i];
+  try { history.replaceState(null, '', '?variant=' + state.v); } catch { location.hash = 'variant=' + state.v; }
+  render(); window.scrollTo({ top: 0 });
+}
+$('#prev').onclick = () => go(-1);
+$('#next').onclick = () => go(1);
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1);
+});
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-preset]'); if (p) { state.preset = +p.dataset.preset; renderPhones(); return; }
+  if (e.target.closest('[data-copy]')) { const txt = $('#tokens').textContent; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { e.target.textContent = 'Copied'; }, () => { getSelection().selectAllChildren($('#tokens')); }); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'custom') { state.custom = e.target.value; state.preset = -1; renderPhones(); } });
+render();
+</script>
+</body>
+</html>
