@@ -1,5 +1,9 @@
 # SukiPass
 
+## Branches
+
+Work and commit directly on `main`, including when a skill or the default workflow would start a branch. SukiPass is a solo hackathon demo: every ticket lands on `main`.
+
 ## Agent skills
 
 ### Issue tracker
