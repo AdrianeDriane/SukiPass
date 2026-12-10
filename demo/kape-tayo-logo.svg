@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Kapé Tayo">
+  <rect width="128" height="128" fill="#FFF6E5"/>
+  <path d="M50 24q-6 8 0 16t0 16M72 24q-6 8 0 16t0 16" fill="none" stroke="#6B4226" stroke-width="5" stroke-linecap="round"/>
+  <path d="M90 68h6a12 12 0 0 1 0 24h-8" fill="none" stroke="#1E2347" stroke-width="6"/>
+  <path d="M30 62H90V86A22 22 0 0 1 68 108H52A22 22 0 0 1 30 86Z" fill="#6B4226" stroke="#1E2347" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="20" y="108" width="88" height="9" rx="4.5" fill="#1E2347"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Gupit Kanto">
+  <rect width="128" height="128" fill="#FFFFFF"/>
+  <path d="M44 86L96 24" stroke="#1E2347" stroke-width="10" stroke-linecap="round"/>
+  <path d="M84 86L32 24" stroke="#1E2347" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="64" cy="62" r="6" fill="#C8323C" stroke="#1E2347" stroke-width="3"/>
+  <circle cx="40" cy="96" r="14" fill="#FFFFFF" stroke="#C8323C" stroke-width="9"/>
+  <circle cx="88" cy="96" r="14" fill="#FFFFFF" stroke="#C8323C" stroke-width="9"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Tsaa Mo">
+  <rect width="128" height="128" fill="#FFFFFF"/>
+  <path d="M62 44L78 10" stroke="#1E2347" stroke-width="7" stroke-linecap="round"/>
+  <path d="M34 46H94L86 114H42Z" fill="#A68BD8" stroke="#1E2347" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="28" y="38" width="72" height="12" rx="6" fill="#FFFFFF" stroke="#1E2347" stroke-width="5"/>
+  <g fill="#1E2347">
+    <circle cx="52" cy="100" r="5.5"/><circle cx="64" cy="103" r="5.5"/><circle cx="76" cy="100" r="5.5"/>
+    <circle cx="58" cy="89" r="5.5"/><circle cx="71" cy="89" r="5.5"/>
+  </g>
+</svg>

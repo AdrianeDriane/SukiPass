@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Tinta Ink Studio">
+  <rect width="128" height="128" fill="#FFFFFF"/>
+  <path d="M64 16C64 16 30 58 30 80A34 34 0 0 0 98 80C98 58 64 16 64 16Z" fill="#232326"/>
+  <path d="M46 80A18 18 0 0 0 58 98" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <path d="M96 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#232326"/>
+</svg>
