@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireRole } from "../auth";
 import { HttpError, parseBody } from "../http-error";
 import { Business } from "../models";
-import { MONGO_DUPLICATE_KEY } from "../mongo";
+import { isDuplicateKey } from "../mongo";
 import { PRESETS } from "../presets";
 import { programInput } from "../program";
 import { slugify } from "../slug";
@@ -59,7 +59,7 @@ onboardingRoutes.post("/business/onboarding", requireRole("owner"), async (req, 
       return;
     } catch (err) {
       // Another Business took this slug since the check: try the next one.
-      if ((err as { code?: number }).code !== MONGO_DUPLICATE_KEY) throw err;
+      if (!isDuplicateKey(err)) throw err;
     }
   }
 });

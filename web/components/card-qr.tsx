@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { BrandQr } from "./brand-qr";
 import { LogoBadge } from "./card";
 import { textOn } from "@/lib/color";
-import { memberCode } from "@/lib/format";
+import { formatMemberCode } from "@/lib/format";
 import type { CardShape } from "@/lib/types";
 
 /** How long the flip back and fade take before the Card QR is gone (the prototype's 0.55s and 0.25s + 0.4s). */
@@ -49,9 +49,9 @@ export function CardQr({ business, code, onClose }: { business: CardShape["busin
             {business.name}
           </div>
           <div className="w-full max-w-[270px]">
-            <BrandQr data={code} color={business.color} logo={business.logo} size={270} label={`Card QR for code ${memberCode(code)}`} />
+            <BrandQr data={code} color={business.color} logo={business.logo} size={270} label={`Card QR for code ${formatMemberCode(code)}`} />
           </div>
-          <div className="font-display text-[40px] font-bold tracking-[.08em]">{memberCode(code)}</div>
+          <div className="font-display text-[40px] font-bold tracking-[.08em]">{formatMemberCode(code)}</div>
           <p className="text-[15px] font-bold text-muted">Show this at the counter</p>
           <p className="flex items-center text-[15px] font-bold">
             <i className="pulse-dot" />

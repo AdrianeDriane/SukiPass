@@ -12,7 +12,7 @@ let gupitId: string;
 beforeEach(async () => {
   await seed();
   ownerToken = (await request(app).post("/auth/login").send({ email: "gupit@sukipass.demo", password: "suki1234" })).body.token;
-  memberToken = (await request(app).post("/members").send({ name: "Bea Santos", mobile: "0917 555 0123" })).body.token;
+  memberToken = (await request(app).post("/members").send({ name: "Ana Cruz", mobile: "0918 000 1111" })).body.token;
   gupitId = (await request(app).get("/businesses/gupit-kanto")).body.id;
 });
 

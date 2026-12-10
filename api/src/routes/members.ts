@@ -4,7 +4,7 @@ import { z } from "zod";
 import { signToken } from "../auth";
 import { parseBody } from "../http-error";
 import { Member } from "../models";
-import { MONGO_DUPLICATE_KEY } from "../mongo";
+import { isDuplicateKey } from "../mongo";
 
 export const memberRoutes = Router();
 
@@ -47,7 +47,7 @@ memberRoutes.post("/members", async (req, res) => {
     } catch (err) {
       // The code was taken, or the same mobile signed up a moment ago (a double tap): go round again,
       // which draws a new code or signs that Member in.
-      if ((err as { code?: number }).code !== MONGO_DUPLICATE_KEY) throw err;
+      if (!isDuplicateKey(err)) throw err;
     }
   }
 });

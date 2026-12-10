@@ -79,7 +79,7 @@ describe("GET /businesses/:slug", () => {
   });
 
   it("includes the Member's Card, in the Card shape, with a Member token", async () => {
-    const { token } = (await request(app).post("/members").send({ name: "Bea Santos", mobile: "0917 555 0123" })).body;
+    const { token } = (await request(app).post("/members").send({ name: "Ana Cruz", mobile: "0918 000 1111" })).body;
     const page = await request(app).get("/businesses/gupit-kanto");
     await request(app).post("/me/cards").set("Authorization", `Bearer ${token}`).send({ businessId: page.body.id });
 
@@ -101,7 +101,7 @@ describe("GET /businesses/:slug", () => {
   });
 
   it("says a signed-in Member has no Card here yet with a null Card", async () => {
-    const { token } = (await request(app).post("/members").send({ name: "Bea Santos", mobile: "0917 555 0123" })).body;
+    const { token } = (await request(app).post("/members").send({ name: "Ana Cruz", mobile: "0918 000 1111" })).body;
 
     const res = await request(app).get("/businesses/gupit-kanto").set("Authorization", `Bearer ${token}`);
 

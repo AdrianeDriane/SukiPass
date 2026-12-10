@@ -99,7 +99,7 @@ export default function BusinessPage({ params }: { params: Promise<{ slug: strin
   }
 
   // After sign-up the add carries on. A Member signing back in who already has this Card just sees it.
-  async function signedIn(signed: MemberSession) {
+  async function continueAfterSignUp(signed: MemberSession) {
     setSession(signed);
     const fresh = await fetchPage(signed.token);
     if (fresh.card) {
@@ -110,7 +110,7 @@ export default function BusinessPage({ params }: { params: Promise<{ slug: strin
     await addToWallet(signed);
   }
 
-  if (signingUp) return <SignUpScreen page={page} onBack={() => setSigningUp(false)} onSignedIn={signedIn} />;
+  if (signingUp) return <SignUpScreen page={page} onBack={() => setSigningUp(false)} onSignedIn={continueAfterSignUp} />;
 
   const card = session ? (page.card ?? null) : null;
   const everyVisit = page.goals.filter((g) => g.everyVisit);
@@ -282,7 +282,7 @@ function Chip({ children, stamp = false }: { children: React.ReactNode; stamp?: 
   );
 }
 
-const RING = 2 * Math.PI * 30;
+const RING_CIRCUMFERENCE = 2 * Math.PI * 30;
 
 /** A Reward's progress ring around its gift. A ready Reward's tile is mango, so its ring fills white. */
 function RewardRing({ progress, ready }: { progress: number; ready: boolean }) {
@@ -298,7 +298,7 @@ function RewardRing({ progress, ready }: { progress: number; ready: boolean }) {
           stroke={INK}
           strokeWidth="7"
           strokeLinecap="round"
-          strokeDasharray={`${RING * progress} ${RING}`}
+          strokeDasharray={`${RING_CIRCUMFERENCE * progress} ${RING_CIRCUMFERENCE}`}
           transform="rotate(-90 36 36)"
         />
       )}

@@ -5,7 +5,7 @@ import { requireRole } from "../auth";
 import { cardShape } from "../card-shape";
 import { HttpError, parseBody } from "../http-error";
 import { Activity, Business, Card, Member } from "../models";
-import { MONGO_DUPLICATE_KEY } from "../mongo";
+import { isDuplicateKey } from "../mongo";
 
 export const walletRoutes = Router();
 
@@ -57,7 +57,7 @@ walletRoutes.post("/me/cards", requireRole("member"), async (req, res) => {
     card = await Card.create(pair);
   } catch (err) {
     // A double tap: the other request added it a moment ago.
-    if ((err as { code?: number }).code !== MONGO_DUPLICATE_KEY) throw err;
+    if (!isDuplicateKey(err)) throw err;
     res.json(cardShape(business, (await Card.findOne(pair))!));
     return;
   }

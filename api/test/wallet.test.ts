@@ -9,7 +9,8 @@ beforeEach(async () => {
   await seed();
 });
 
-async function signUp(name = "Bea Santos", mobile = "0917 555 0123") {
+/** Not the demo's Bea Santos, whom the seed gives Cards and history: a Member who starts with an empty Wallet. */
+async function signUp(name = "Ana Cruz", mobile = "0918 000 1111") {
   const res = await request(app).post("/members").send({ name, mobile });
   return res.body.token as string;
 }
@@ -73,13 +74,13 @@ describe("POST /me/cards (Add to Wallet)", () => {
   });
 
   it("keeps each Member's Cards apart", async () => {
-    const bea = await signUp("Bea Santos", "0917 555 0123");
+    const ana = await signUp("Ana Cruz", "0918 000 1111");
     const carlo = await signUp("Carlo Reyes", "0918 222 3344");
 
-    await addToWallet(bea, await businessId("gupit-kanto"));
+    await addToWallet(ana, await businessId("gupit-kanto"));
     await addToWallet(carlo, await businessId("tsaa-mo"));
 
-    expect((await wallet(bea)).body.cards.map((c: { business: { slug: string } }) => c.business.slug)).toEqual(["gupit-kanto"]);
+    expect((await wallet(ana)).body.cards.map((c: { business: { slug: string } }) => c.business.slug)).toEqual(["gupit-kanto"]);
     expect((await wallet(carlo)).body.cards.map((c: { business: { slug: string } }) => c.business.slug)).toEqual(["tsaa-mo"]);
   });
 
@@ -103,7 +104,7 @@ describe("POST /me/cards (Add to Wallet)", () => {
 
 describe("GET /me/wallet", () => {
   it("returns the Member's name, code and Cards, newest first, in the Card shape", async () => {
-    const signUpRes = await request(app).post("/members").send({ name: "Bea Santos", mobile: "0917 555 0123" });
+    const signUpRes = await request(app).post("/members").send({ name: "Ana Cruz", mobile: "0918 000 1111" });
     const { token, code } = signUpRes.body;
     await addToWallet(token, await businessId("gupit-kanto"));
     await addToWallet(token, await businessId("tinta-ink-studio"));
@@ -112,7 +113,7 @@ describe("GET /me/wallet", () => {
     const res = await wallet(token);
 
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ name: "Bea Santos", code, latestActivityId: null });
+    expect(res.body).toMatchObject({ name: "Ana Cruz", code, latestActivityId: null });
     expect(res.body.cards.map((c: { business: { name: string } }) => c.business.name)).toEqual([
       "Tsaa Mo",
       "Tinta Ink Studio",
