@@ -6,8 +6,11 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { ownerSession } from "@/lib/owner-session";
 
-/** The laptop's frame around the owner's screens: cream and ink, with sign-out. */
-export function OwnerShell({ who, children }: { who?: string | null; children: ReactNode }) {
+/**
+ * The laptop's frame around the owner's screens: cream and ink, with sign-out. `wide` gives a
+ * screen the laptop's full width, so Counter mode fits on one screen.
+ */
+export function OwnerShell({ who, wide = false, children }: { who?: string | null; wide?: boolean; children: ReactNode }) {
   const router = useRouter();
   return (
     <div className="min-h-dvh">
@@ -27,7 +30,7 @@ export function OwnerShell({ who, children }: { who?: string | null; children: R
           Sign out
         </button>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-10">{children}</main>
+      <main className={`mx-auto px-6 py-10 ${wide ? "max-w-7xl" : "max-w-5xl"}`}>{children}</main>
     </div>
   );
 }

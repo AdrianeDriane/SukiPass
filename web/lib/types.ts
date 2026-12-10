@@ -93,3 +93,18 @@ export type BusinessPage = {
 
 /** GET /presets: the 4 ready-made Programs, one per type of shop. */
 export type Preset = { id: string; program: Program };
+
+/** An Item or Reward id and how many of it. */
+export type Count = { id: string; qty: number };
+
+/** A Visit or a Redeem, from the one activity log. Stamp counts are keyed by Stamp goal id. */
+export type Activity = { id: string; at: string; memberName: string } & (
+  | { kind: "visit"; items: Count[]; stampsAdded: Record<string, number>; pointsAdded: number }
+  | { kind: "redeem"; rewards: Count[]; stampsUsed: Record<string, number>; pointsSpent: number }
+);
+
+/** GET /counter/members/:code: the Member the Card QR names, and their Card at this Business. */
+export type CounterMember = { name: string; code: string; card: CardShape };
+
+/** POST /counter/visits and POST /counter/redeems */
+export type CounterResult = { activity: Activity; card: CardShape };

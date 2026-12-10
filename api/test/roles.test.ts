@@ -28,6 +28,21 @@ describe("roles", () => {
     expect((await request(app).post("/uploads/logos").set(auth)).status).toBe(403);
   });
 
+  it("refuses a Member token on Counter routes", async () => {
+    const auth = as(memberToken);
+    const { code } = (await request(app).post("/members").send({ name: "Ana Cruz", mobile: "0918 000 1111" })).body;
+
+    expect((await request(app).get(`/counter/members/${code}`).set(auth)).status).toBe(403);
+    expect((await request(app).post("/counter/visits").set(auth).send({ code, items: [] })).status).toBe(403);
+    expect((await request(app).post("/counter/redeems").set(auth).send({ code, rewards: [] })).status).toBe(403);
+  });
+
+  it("asks for a sign-in on Counter routes with no token", async () => {
+    expect((await request(app).get("/counter/members/123456")).status).toBe(401);
+    expect((await request(app).post("/counter/visits").send({ code: "123456", items: [] })).status).toBe(401);
+    expect((await request(app).post("/counter/redeems").send({ code: "123456", rewards: [] })).status).toBe(401);
+  });
+
   it("refuses an owner token on Member routes", async () => {
     const auth = as(ownerToken);
 
