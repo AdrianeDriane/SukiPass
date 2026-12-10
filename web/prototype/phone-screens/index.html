@@ -16,6 +16,8 @@
   Run: open this file in a desktop browser (phone frame + beat panel), or open it on the iPhone in
   Safari (full screen, bar at the top). Needs internet for Google Fonts.
   Data: the seeded Businesses and numbers from the storyline. Item prices in pesos are made up.
+  Decision: D = direction C with B's Menu tiles (no tabs). Gupit Kanto is seeded with 35 pts, Items
+  carry a display-only price, and the Reward ready headline is the fixed "Panalo!" above the Reward.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -149,7 +151,7 @@ body{background:#F1E3C6;color:var(--ink);font-family:var(--fb);-webkit-font-smoo
 .a-plus{margin-left:auto;font:700 22px var(--fd);font-style:normal;background:var(--mango);color:var(--ink);border:2.5px solid var(--ink);border-radius:12px;padding:2px 11px;box-shadow:0 3px 0 var(--ink);animation:plusPop 2.6s var(--d) both}
 @keyframes plusPop{0%{opacity:0;transform:rotate(-5deg) scale(.3)}10%{opacity:1;transform:rotate(-5deg) scale(1.18)}18%,86%{opacity:1;transform:rotate(-5deg) scale(1)}100%{opacity:0;transform:rotate(-5deg)}}
 .va .dot.land{animation:thumpA .5s var(--d) both cubic-bezier(.2,1.5,.4,1)}
-.va .dot.land::after,.vc .dot.land::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px solid currentColor;animation:ring .6s calc(var(--d) + 160ms) both}
+.va .dot.land::after,.vc .dot.land::after,.vd .dot.land::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px solid currentColor;animation:ring .6s calc(var(--d) + 160ms) both}
 @keyframes thumpA{0%{opacity:0;transform:scale(2.7) rotate(-30deg)}60%{opacity:1;transform:scale(.86) rotate(6deg)}100%{opacity:1;transform:none}}
 .a-nav{display:flex;align-items:center;justify-content:space-between;font:600 18px var(--fd)}
 .ib{width:44px;height:44px;border-radius:14px;border:2.5px solid var(--ink);background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 var(--ink)}
@@ -288,7 +290,7 @@ body{background:#F1E3C6;color:var(--ink);font-family:var(--fb);-webkit-font-smoo
 .c-deltas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:18px 20px 0}
 .c-delta{font:700 24px var(--fd);padding:7px 16px;border-radius:999px;background:var(--mango);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);animation:dropIn .5s var(--d) both cubic-bezier(.2,1.6,.4,1)}
 @keyframes dropIn{0%{opacity:0;transform:translateY(-40px) scale(.6)}100%{opacity:1;transform:none}}
-.vc .dot.land{animation:stampC .5s var(--d) both cubic-bezier(.3,1.5,.5,1)}
+.vc .dot.land,.vd .dot.land{animation:stampC .5s var(--d) both cubic-bezier(.3,1.5,.5,1)}
 @keyframes stampC{0%{opacity:0;transform:translateY(-80px) scale(1.9)}55%{opacity:1;transform:scale(.8)}100%{opacity:1;transform:none}}
 .c-rgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px}
 .c-rt{background:#fff;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -319,6 +321,7 @@ body{background:#F1E3C6;color:var(--ink);font-family:var(--fb);-webkit-font-smoo
 @keyframes shake{0%,100%{transform:none}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
 .c-cele h2{font:700 62px/.95 var(--fd);margin-top:18px;animation:popBig .6s .3s both cubic-bezier(.2,1.5,.4,1)}
 .c-cele p{font:600 22px var(--fd);margin-top:14px;animation:fadeIn .4s .7s both}
+.c-cele p b{display:block;font:700 34px/1.1 var(--fd);margin-bottom:4px}
 .c-cele small{font-weight:700;font-size:16px;margin-top:34px;opacity:.85;animation:fadeIn .4s 1.5s both}
 @keyframes popBig{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
 .c-stampbox{position:relative;margin-top:34px}
@@ -337,9 +340,9 @@ body{background:#F1E3C6;color:var(--ink);font-family:var(--fb);-webkit-font-smoo
     <ul id="p-notes" style="margin-top:10px"></ul>
     <h3>Stage path (click a beat to jump there)</h3>
     <ol id="beats"></ol>
-    <h3>Open question</h3>
-    <div class="q">Gupit Kanto is seeded with <b>135 pts</b>. Under the Redeem rules, that already makes <b>₱50 off (50)</b> and <b>Free hair wash (120)</b> Ready, so its Card says READY before the 10th Stamp lands.
-      <label><input type="checkbox" id="gp35" /> Seed Gupit Kanto with 35 pts instead: ₱50 off becomes Ready <i>with</i> the 10th Stamp, and Redeem takes Points 50 → 0.</label></div>
+    <h3>Gupit Kanto seed</h3>
+    <div class="q">Decided: Gupit Kanto is seeded with <b>35 pts</b>, so ₱50 off becomes Ready together with the 10th Stamp, and Redeem takes Points 50 → 0. With the storyline's original 135 pts, ₱50 off and Free hair wash were already Ready, so its Card said READY before the wow.
+      <label><input type="checkbox" id="gp35" checked /> Seed 35 pts (untick to compare with 135)</label></div>
     <h3>State</h3>
     <div id="state"></div>
   </aside>
@@ -399,28 +402,29 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 // ================= seeded demo data (from "Demo storyline and screen list") =================
 const BIZ = {
   kape: { name: 'Kapé Tayo', kind: 'Cafe', color: '#6B4226', ini: 'KT', code: 'KT-4F7Q',
-    goals: [{ id: 'balik', name: 'Balik-Balik', item: null, need: 10, reward: 'Free coffee', cheer: 'Libreng kape!' },
-            { id: 'latte', name: 'Latte Lover', item: 'Iced Latte', need: 10, reward: 'Free snack', cheer: 'Libreng snack!' }],
+    goals: [{ id: 'balik', name: 'Balik-Balik', item: null, need: 10, reward: 'Free coffee' },
+            { id: 'latte', name: 'Latte Lover', item: 'Iced Latte', need: 10, reward: 'Free snack' }],
     items: [{ n: 'Iced Latte', p: 140, pts: 5 }, { n: 'Americano', p: 110, pts: 4 }, { n: 'Ensaymada', p: 65, pts: 2 }, { n: 'Ube pandesal', p: 25, pts: 2 }],
     rewards: [{ id: 'ens', n: 'Free ensaymada', cost: 20 }, { id: 'off100', n: '₱100 off', cost: 60 }] },
   gupit: { name: 'Gupit Kanto', kind: 'Barbershop', color: '#C8323C', ini: 'GK', code: 'GK-9M2X',
-    goals: [{ id: 'suki', name: 'Suki Cuts', item: null, need: 10, reward: 'Free haircut', cheer: 'Libreng gupit!' }],
+    goals: [{ id: 'suki', name: 'Suki Cuts', item: null, need: 10, reward: 'Free haircut' }],
     items: [{ n: 'Haircut', p: 180, pts: 15 }, { n: 'Shave', p: 120, pts: 10 }, { n: 'Hair wash', p: 60, pts: 5 }],
     rewards: [{ id: 'off50', n: '₱50 off', cost: 50 }, { id: 'wash', n: 'Free hair wash', cost: 120 }, { id: 'cut', n: 'Free haircut', cost: 300 }] },
   tinta: { name: 'Tinta Ink Studio', kind: 'Tattoo studio', color: '#232326', ini: 'TI', code: 'TI-3R8W', goals: [],
     items: [{ n: 'Small tattoo', p: 1500, pts: 50 }, { n: 'Medium tattoo', p: 3500, pts: 120 }, { n: 'Touch-up', p: 500, pts: 20 }, { n: 'Piercing', p: 800, pts: 30 }],
     rewards: [{ id: 'touch', n: 'Free touch-up', cost: 100 }, { id: 'off500', n: '₱500 off', cost: 250 }] },
   tsaa: { name: 'Tsaa Mo', kind: 'Milk tea', color: '#A68BD8', ini: 'TM', code: 'TM-7K5P', noPts: true,
-    goals: [{ id: 'sip', name: 'Sip Suki', item: '*', need: 8, reward: 'Free large', cheer: 'Libreng large!' }],
+    goals: [{ id: 'sip', name: 'Sip Suki', item: '*', need: 8, reward: 'Free large' }],
     items: [{ n: 'Classic milk tea', p: 95 }, { n: 'Taro milk tea', p: 110 }, { n: 'Wintermelon', p: 100 }, { n: 'Brown sugar boba', p: 120 }],
     rewards: [] },
 };
-const opts = { gp35: false };
+const opts = { gp35: true }; // decided: Gupit Kanto seeded at 35 pts
+const CHEER = 'Panalo!'; // decided: one fixed Reward ready headline, above the Reward name
 const fresh = v => ({ v, screen: 'wallet', biz: null, qr: false, overlay: null, anim: null, bTab: null, beat: 0, newId: null,
   order: ['gupit', 'tinta', 'tsaa'],
   cards: { gupit: { s: { suki: 9 }, pts: opts.gp35 ? 35 : 135 }, tinta: { s: {}, pts: 180 }, tsaa: { s: { sip: 5 }, pts: 0 } } });
 const params = new URLSearchParams(location.search);
-let S = fresh(['A', 'B', 'C'].includes(params.get('variant')) ? params.get('variant') : 'A');
+let S = fresh(['A', 'B', 'C', 'D'].includes(params.get('variant')) ? params.get('variant') : 'D');
 
 const visitGoals = b => b.goals.filter(g => !g.item);
 function readyOf(id) { const b = BIZ[id], c = S.cards[id]; if (!c) return [];
@@ -506,11 +510,12 @@ const VA = {
       <p class="wait"><i class="pulse"></i>Waiting for the counter…</p></div></div>`; },
   cele() { const o = S.overlay, b = BIZ[o.id], t = textOn(b.color), g = o.goals[0];
     return `<div class="a-cele" data-overlay data-act="dismiss">${confetti(b.color)}<div class="a-celecard sticker" style="background:${b.color};color:${t}">
-      <div class="g">${ICON.gift(INK, '62%')}</div><h2>${g.cheer}</h2><p>Reward ready · ${g.reward}</p><small>${b.name} · Ipakita lang sa counter</small></div></div>`; },
+      <div class="g">${ICON.gift(INK, '62%')}</div><h2>${CHEER}</h2><p>Reward ready · ${g.reward}</p><small>${b.name} · Ipakita lang sa counter</small></div></div>`; },
   stamp: { sel: '.a-celecard', html: '<div class="a-redeemed">REDEEMED</div>' },
 };
 
 // ================= B · Shop app =================
+const bTiles = b => `<div class="b-grid">${b.items.map(it => `<div class="b-tile sticker"><div class="ph" style="background:${alpha(b.color, .15)};color:${b.color}">${it.n.split(' ').map(w => w[0].toUpperCase()).join('').slice(0, 2)}</div><b>${it.n}</b><em>₱${php(it.p)}</em><div class="earn">${earn(b, it)}</div></div>`).join('')}</div>${everyLine(b)}`;
 const VB = {
   key: 'B', name: 'Shop app', joinTo: 'stay', base: 2350, step: 200,
   sub: 'List Wallet · the shop\'s color owns the page · receipt first, then Stamps',
@@ -537,11 +542,11 @@ const VB = {
       <div class="b-id">${logo(b, 78, t, b.color)}<h1>${b.name}</h1></div>
       ${c ? `<div class="b-cardin${A && A.kind === 'join' ? ' unfold' : ''}">${goals}${pts}</div>` : `<div class="b-joinbox"><p>${joinPitch(b)}</p><button class="btn" data-act="join">Add to Wallet</button></div>`}</div>
       <div class="b-tabs"><button class="${tab === 'menu' ? 'on' : ''}" data-act="tab:menu">Menu</button><button class="${tab === 'rewards' ? 'on' : ''}" data-act="tab:rewards">Rewards</button></div>
-      <div class="b-body">${tab === 'menu' ? `<div class="b-grid">${b.items.map(it => `<div class="b-tile sticker"><div class="ph" style="background:${alpha(b.color, .15)};color:${b.color}">${it.n.split(' ').map(w => w[0].toUpperCase()).join('').slice(0, 2)}</div><b>${it.n}</b><em>₱${php(it.p)}</em><div class="earn">${earn(b, it)}</div></div>`).join('')}</div>${everyLine(b)}` : rewardList(id)}</div></div>
+      <div class="b-body">${tab === 'menu' ? bTiles(b) : rewardList(id)}</div></div>
       ${c ? `<div class="dock"><button class="btn ink" data-act="qr">${ICON.qr('#fff')} Show Card QR</button></div>` : ''}
       ${A && A.kind === 'give' ? `<div class="b-receipt sticker" style="--hold:${this.base + 250}ms"><small>${b.name} · just now</small>${deltaParts(id, A.delta).map((p, i) => `<div class="b-line" style="--i:${i}">${p}</div>`).join('')}</div>` : ''}
       ${S.qr ? this.qr() : ''}`; },
-  ticket(g) { return `<div class="b-ticket sticker" data-overlay data-act="dismiss"><span class="tg">${ICON.gift(INK, '62%')}</span><div><b>${g.cheer}</b><span>Reward ready · ${g.reward}</span></div></div>`; },
+  ticket(g) { return `<div class="b-ticket sticker" data-overlay data-act="dismiss"><span class="tg">${ICON.gift(INK, '62%')}</span><div><b>${CHEER}</b><span>Reward ready · ${g.reward}</span></div></div>`; },
   qr() { const b = BIZ[S.biz], t = textOn(b.color);
     return `<div class="b-qr" data-qr style="background:${b.color};color:${t}"><div class="b-qrtop">${logo(b, 40, t, b.color)}<span>${b.name}</span><button class="b-back" data-act="closeqr" style="background:${alpha(t, .16)}">${ICON.x(t)}</button></div>
       <div class="b-qrpanel sticker">${qrSVG(7, 290)}</div><div class="b-code">${b.code}</div><p style="font-weight:700;font-size:16px">Show this at the counter</p>
@@ -581,7 +586,7 @@ const VC = {
       ${A && A.kind === 'give' ? `<div class="c-deltas">${deltaParts(id, A.delta).map((p, i) => `<span class="c-delta" style="--d:${i * 170}ms">${p}</span>`).join('')}</div>` : ''}
       <h2 class="c-h2" style="${c ? '' : 'margin-top:50px'}">Rewards</h2>
       <div class="c-rgrid">${rewardRows(id).map(r => `<div class="c-rt sticker${r.ready ? ' ready' : ''}">${ring(r.frac, r.ready)}<b>${r.n}</b><span>${r.txt}</span></div>`).join('')}</div>
-      <h2 class="c-h2">Menu</h2><div class="c-menu">${b.items.map(it => `<div class="c-mi"><div><b>${it.n}</b><em>₱${php(it.p)}</em></div><div class="earn">${earn(b, it)}</div></div>`).join('')}${everyLine(b)}</div>
+      <h2 class="c-h2">Menu</h2>${this.menu(b)}
       </div></div>
       ${c ? `<div class="dock"><button class="btn white" data-act="qr">${ICON.qr(INK)} Show Card QR</button></div>` : ''}
       ${S.qr ? this.qr() : ''}${S.overlay ? this.cele() : ''}`; },
@@ -590,10 +595,20 @@ const VC = {
       <div class="c-face cardside" style="background:${b.color};color:${t}">${logo(b, 96, t, b.color)}<b>${b.name}</b></div>
       <div class="c-face qrside"><div class="c-qrh" style="background:${b.color};color:${t}">${logo(b, 32, t, b.color)}${b.name}</div>${qrSVG(7, 270)}<div class="code" style="margin-top:0">${b.code}</div><p class="qrp">Ipakita sa counter</p><p class="wait" style="margin-top:0"><i class="pulse"></i>Waiting for the counter…</p></div></div></div>`; },
   cele() { const o = S.overlay, b = BIZ[o.id], t = textOn(b.color), g = o.goals[0];
-    return `<div class="c-cele" data-overlay data-act="dismiss" style="background:${b.color};color:${t}">${confetti(b.color)}${logo(b, 70, t, b.color)}<h2>${g.cheer}</h2><p>${g.reward} · ${b.name}</p><div class="c-stampbox"><div class="c-big">READY</div></div><small>Ipakita lang sa counter</small></div>`; },
+    return `<div class="c-cele" data-overlay data-act="dismiss" style="background:${b.color};color:${t}">${confetti(b.color)}${logo(b, 70, t, b.color)}<h2>${CHEER}</h2><p><b>${g.reward}</b>${b.name}</p><div class="c-stampbox"><div class="c-big">READY</div></div><small>Ipakita lang sa counter</small></div>`; },
+  menu: b => `<div class="c-menu">${b.items.map(it => `<div class="c-mi"><div><b>${it.n}</b><em>₱${php(it.p)}</em></div><div class="earn">${earn(b, it)}</div></div>`).join('')}${everyLine(b)}</div>`,
   stamp: { sel: '.c-stampbox', html: '<div class="c-big red">REDEEMED</div>' },
 };
-const V = { A: VA, B: VB, C: VC }, KEYS = ['A', 'B', 'C'];
+
+// ================= D · Chosen: C with B's Menu tiles =================
+const VD = { ...VC, key: 'D', name: 'Chosen: C + B menu',
+  sub: "Direction C, with the Menu as B's 2-column tiles (no tabs)",
+  notes: ['<b>Chosen direction.</b> Everything is C: the swipe Wallet, the Card as the page header, the QR on the back of the Card, the pills-then-slam landing and the full-screen READY stamp.',
+    "<b>Menu</b> is B's 2-column tiles: an initials tile in a tint of the shop's color, the name, the ₱ price and the earn chips. Rewards stay above it, with no tabs.",
+    '<b>Reward ready</b> says the fixed "Panalo!" with the Reward name under it.',
+    '<b>Gupit Kanto</b> is seeded with 35 pts, so ₱50 off becomes Ready with the 10th Stamp.'],
+  menu: b => `<div style="padding:0 20px">${bTiles(b)}</div>` };
+const V = { A: VA, B: VB, C: VC, D: VD }, KEYS = ['A', 'B', 'C', 'D'];
 
 // ================= render =================
 function render(keep) {
