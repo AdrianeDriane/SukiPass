@@ -15,19 +15,20 @@ export class ApiError extends Error {
 type Options = { body?: unknown; token?: string | null };
 
 /**
- * Calls the SukiPass API: a GET, or a POST when there is a body. The token goes in the
- * Authorization header, never a cookie.
+ * Calls the SukiPass API: a GET, or a POST when there is a body. A FormData body goes as a file
+ * upload, anything else as JSON. The token goes in the Authorization header, never a cookie.
  */
 export async function api<T>(path: string, { body, token }: Options = {}): Promise<T> {
+  const isJson = body !== undefined && !(body instanceof FormData);
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
       method: body === undefined ? "GET" : "POST",
       headers: {
-        ...(body !== undefined && { "Content-Type": "application/json" }),
+        ...(isJson && { "Content-Type": "application/json" }),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: isJson ? JSON.stringify(body) : (body as FormData | undefined),
     });
   } catch {
     throw new ApiError(0, "Can't reach SukiPass. Check the connection and try again.");
@@ -35,6 +36,13 @@ export async function api<T>(path: string, { body, token }: Options = {}): Promi
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, data.error ?? "Something went wrong", data.issues);
   return data as T;
+}
+
+/** Uploads a logo to the API and returns its relative path, such as /uploads/logos/abc.png. */
+export async function uploadLogo(file: File, token: string | null): Promise<string> {
+  const form = new FormData();
+  form.append("logo", file);
+  return (await api<{ path: string }>("/uploads/logos", { body: form, token })).path;
 }
 
 /** Uploaded files are stored as relative paths such as /uploads/logos/abc.png. */

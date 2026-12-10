@@ -54,7 +54,7 @@ export function Card({ business, goals, points, preview = false }: CardProps) {
   );
 }
 
-function LogoBadge({ name, logo, color, text }: { name: string; logo: string | null; color: string; text: string }) {
+export function LogoBadge({ name, logo, color, text }: { name: string; logo: string | null; color: string; text: string }) {
   return (
     <span
       className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border-[2.5px]"

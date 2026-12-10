@@ -22,11 +22,16 @@ export default function Counter() {
         <div>
           <h1 className="font-display text-4xl font-bold">Counter mode</h1>
           <p className="mt-3 text-lg font-semibold text-muted">Giving Stamps and Points is coming soon.</p>
-          {business.slug && (
-            <Link href={`/b/${business.slug}`} className="btn btn-white mt-8 w-auto px-6">
-              Open your Business page
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link href="/join-qr" className="btn btn-white w-auto px-6">
+              Show your Join QR
             </Link>
-          )}
+            {business.slug && (
+              <Link href={`/b/${business.slug}`} className="btn btn-white w-auto px-6">
+                Open your Business page
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </OwnerShell>

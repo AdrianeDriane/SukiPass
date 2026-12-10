@@ -5,6 +5,7 @@ import { HttpError } from "./http-error";
 import { authRoutes } from "./routes/auth";
 import { ownerBusinessRoutes } from "./routes/owner-business";
 import { businessPageRoutes } from "./routes/business-page";
+import { onboardingRoutes } from "./routes/onboarding";
 
 export function createApp() {
   const app = express();
@@ -14,6 +15,7 @@ export function createApp() {
 
   app.use(authRoutes);
   app.use(ownerBusinessRoutes);
+  app.use(onboardingRoutes);
   app.use(businessPageRoutes);
 
   app.use((_req, res) => {

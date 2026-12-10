@@ -39,4 +39,27 @@ describe("npm run seed", () => {
 
     expect((await login("kape@example.com", "secret123")).status).toBe(401);
   });
+
+  it("wipes Kapé Tayo, onboarded live, and its uploaded logo", async () => {
+    await seed();
+    const { token } = (await request(app).post("/auth/signup").send({ email: "kape@example.com", password: "secret123" }))
+      .body;
+    const auth = { Authorization: `Bearer ${token}` };
+    const { path: logo } = (
+      await request(app).post("/uploads/logos").set(auth).attach("logo", Buffer.from("<svg/>"), "kape.svg")
+    ).body;
+    const presets = await request(app).get("/presets").set(auth);
+    await request(app)
+      .post("/business/onboarding")
+      .set(auth)
+      .send({ name: "Kapé Tayo", logo, color: "#6B4226", program: presets.body[0].program });
+    expect((await request(app).get("/businesses/kape-tayo")).status).toBe(200);
+    expect((await request(app).get(logo)).status).toBe(200);
+
+    await seed();
+
+    expect((await request(app).get("/businesses/kape-tayo")).status).toBe(404);
+    expect((await request(app).get(logo)).status).toBe(404);
+    expect((await request(app).get("/businesses/gupit-kanto")).status).toBe(200);
+  });
 });

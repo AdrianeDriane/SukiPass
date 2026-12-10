@@ -48,3 +48,6 @@ export type BusinessPage = {
   }[];
   rewards: { id: string; name: string; kind: "stamps" | "points"; cost: number }[];
 };
+
+/** GET /presets: the 4 ready-made Programs, one per type of shop. */
+export type Preset = { id: string; program: Program };

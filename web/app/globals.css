@@ -68,4 +68,12 @@
   .field {
     @apply w-full rounded-button border-[2.5px] border-ink bg-surface px-4 py-3 text-lg font-semibold outline-none focus:border-primary-deep;
   }
+  /* The compact field for the Program review's rows. */
+  .field-sm {
+    @apply w-full rounded-button border-[2.5px] border-ink bg-surface px-3 py-2 font-semibold outline-none focus:border-primary-deep;
+  }
+  .field[aria-invalid="true"],
+  .field-sm[aria-invalid="true"] {
+    @apply border-error;
+  }
 }
