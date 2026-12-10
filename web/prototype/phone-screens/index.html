@@ -17,7 +17,8 @@
   Safari (full screen, bar at the top). Needs internet for Google Fonts.
   Data: the seeded Businesses and numbers from the storyline. Item prices in pesos are made up.
   Decision: D = direction C with B's Menu tiles (no tabs). Gupit Kanto is seeded with 35 pts, Items
-  carry a display-only price, and the Reward ready headline is the fixed "Panalo!" above the Reward.
+  carry a display-only price, every Card QR shows the Member's one 6-digit code, and phone copy uses
+  only the voice sheet from "Landing page copy and pricing tiers" ("{Reward name}! Reward ready").
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -288,6 +289,8 @@ body{background:#F1E3C6;color:var(--ink);font-family:var(--fb);-webkit-font-smoo
 .c-hero{position:relative;padding:22px 20px 0}
 .c-joinbtn{position:absolute;left:40px;right:40px;bottom:-26px}
 .c-deltas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:18px 20px 0}
+.callout{align-self:flex-start;margin-top:14px;font:700 18px var(--fd);background:var(--mango);color:var(--ink);border:2.5px solid var(--ink);border-radius:12px;padding:4px 12px;box-shadow:0 3px 0 var(--ink);transform:rotate(-1deg)}
+.c-thanks{width:100%;text-align:center;font:700 30px var(--fd);animation:dropIn .5s both cubic-bezier(.2,1.6,.4,1)}
 .c-delta{font:700 24px var(--fd);padding:7px 16px;border-radius:999px;background:var(--mango);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);animation:dropIn .5s var(--d) both cubic-bezier(.2,1.6,.4,1)}
 @keyframes dropIn{0%{opacity:0;transform:translateY(-40px) scale(.6)}100%{opacity:1;transform:none}}
 .vc .dot.land,.vd .dot.land{animation:stampC .5s var(--d) both cubic-bezier(.3,1.5,.5,1)}
@@ -341,7 +344,7 @@ body{background:#F1E3C6;color:var(--ink);font-family:var(--fb);-webkit-font-smoo
     <h3>Stage path (click a beat to jump there)</h3>
     <ol id="beats"></ol>
     <h3>Gupit Kanto seed</h3>
-    <div class="q">Decided: Gupit Kanto is seeded with <b>35 pts</b>, so ₱50 off becomes Ready together with the 10th Stamp, and Redeem takes Points 50 → 0. With the storyline's original 135 pts, ₱50 off and Free hair wash were already Ready, so its Card said READY before the wow.
+    <div class="q">Decided: Gupit Kanto is seeded with <b>35 pts</b> (its history adds an earlier Redeem of 2 × ₱50 off), so ₱50 off becomes Ready together with the 10th Stamp, and Redeem takes Points 50 → 0. With the storyline's original 135 pts, ₱50 off and Free hair wash were already Ready, so its Card said READY before the wow.
       <label><input type="checkbox" id="gp35" checked /> Seed 35 pts (untick to compare with 135)</label></div>
     <h3>State</h3>
     <div id="state"></div>
@@ -401,25 +404,25 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 
 // ================= seeded demo data (from "Demo storyline and screen list") =================
 const BIZ = {
-  kape: { name: 'Kapé Tayo', kind: 'Cafe', color: '#6B4226', ini: 'KT', code: 'KT-4F7Q',
+  kape: { name: 'Kapé Tayo', kind: 'Cafe', color: '#6B4226', ini: 'KT',
     goals: [{ id: 'balik', name: 'Balik-Balik', item: null, need: 10, reward: 'Free coffee' },
             { id: 'latte', name: 'Latte Lover', item: 'Iced Latte', need: 10, reward: 'Free snack' }],
     items: [{ n: 'Iced Latte', p: 140, pts: 5 }, { n: 'Americano', p: 110, pts: 4 }, { n: 'Ensaymada', p: 65, pts: 2 }, { n: 'Ube pandesal', p: 25, pts: 2 }],
     rewards: [{ id: 'ens', n: 'Free ensaymada', cost: 20 }, { id: 'off100', n: '₱100 off', cost: 60 }] },
-  gupit: { name: 'Gupit Kanto', kind: 'Barbershop', color: '#C8323C', ini: 'GK', code: 'GK-9M2X',
-    goals: [{ id: 'suki', name: 'Suki Cuts', item: null, need: 10, reward: 'Free haircut' }],
+  gupit: { name: 'Gupit Kanto', kind: 'Barbershop', color: '#C8323C', ini: 'GK',
+    goals: [{ id: 'suki', name: 'Suki Cuts', item: null, need: 10, reward: 'Libreng gupit' }],
     items: [{ n: 'Haircut', p: 180, pts: 15 }, { n: 'Shave', p: 120, pts: 10 }, { n: 'Hair wash', p: 60, pts: 5 }],
-    rewards: [{ id: 'off50', n: '₱50 off', cost: 50 }, { id: 'wash', n: 'Free hair wash', cost: 120 }, { id: 'cut', n: 'Free haircut', cost: 300 }] },
-  tinta: { name: 'Tinta Ink Studio', kind: 'Tattoo studio', color: '#232326', ini: 'TI', code: 'TI-3R8W', goals: [],
+    rewards: [{ id: 'off50', n: '₱50 off', cost: 50 }, { id: 'wash', n: 'Free hair wash', cost: 120 }, { id: 'cut', n: 'Libreng gupit', cost: 300 }] },
+  tinta: { name: 'Tinta Ink Studio', kind: 'Tattoo studio', color: '#232326', ini: 'TI', goals: [],
     items: [{ n: 'Small tattoo', p: 1500, pts: 50 }, { n: 'Medium tattoo', p: 3500, pts: 120 }, { n: 'Touch-up', p: 500, pts: 20 }, { n: 'Piercing', p: 800, pts: 30 }],
     rewards: [{ id: 'touch', n: 'Free touch-up', cost: 100 }, { id: 'off500', n: '₱500 off', cost: 250 }] },
-  tsaa: { name: 'Tsaa Mo', kind: 'Milk tea', color: '#A68BD8', ini: 'TM', code: 'TM-7K5P', noPts: true,
+  tsaa: { name: 'Tsaa Mo', kind: 'Milk tea', color: '#A68BD8', ini: 'TM', noPts: true,
     goals: [{ id: 'sip', name: 'Sip Suki', item: '*', need: 8, reward: 'Free large' }],
     items: [{ n: 'Classic milk tea', p: 95 }, { n: 'Taro milk tea', p: 110 }, { n: 'Wintermelon', p: 100 }, { n: 'Brown sugar boba', p: 120 }],
     rewards: [] },
 };
 const opts = { gp35: true }; // decided: Gupit Kanto seeded at 35 pts
-const CHEER = 'Panalo!'; // decided: one fixed Reward ready headline, above the Reward name
+const MEMBER_CODE = '123 456'; // one 6-digit code per Member (Bea's seeded code); every Card QR shows it
 const fresh = v => ({ v, screen: 'wallet', biz: null, qr: false, overlay: null, anim: null, bTab: null, beat: 0, newId: null,
   order: ['gupit', 'tinta', 'tsaa'],
   cards: { gupit: { s: { suki: 9 }, pts: opts.gp35 ? 35 : 135 }, tinta: { s: {}, pts: 180 }, tsaa: { s: { sip: 5 }, pts: 0 } } });
@@ -435,9 +438,9 @@ const everyLine = b => { const vg = visitGoals(b); return vg.length ? `<p class=
 const joinPitch = b => [b.goals.length ? `${b.goals.length} Stamp goal${b.goals.length > 1 ? 's' : ''}` : '', b.noPts ? '' : 'Points on every Item'].filter(Boolean).join(' · ');
 function rewardRows(id) { const b = BIZ[id], c = S.cards[id];
   return [...b.goals.map(g => { const h = c ? (c.s[g.id] || 0) : 0, left = g.need - h;
-      return { n: g.reward, ready: !!c && left <= 0, frac: Math.min(1, h / g.need), txt: !c ? `${g.need} ${g.name} Stamps` : left > 0 ? `${left} more Stamp${left > 1 ? 's' : ''}` : 'Ipakita sa counter' }; }),
+      return { n: g.reward, ready: !!c && left <= 0, frac: Math.min(1, h / g.need), txt: !c ? `${g.need} ${g.name} Stamps` : left > 0 ? `${left} more Stamp${left > 1 ? 's' : ''}` : 'Show at the counter' }; }),
     ...b.rewards.map(r => { const p = c ? c.pts : 0, left = r.cost - p;
-      return { n: r.n, ready: !!c && left <= 0, frac: Math.min(1, p / r.cost), txt: !c ? `${r.cost} pts` : left > 0 ? `${php(left)} pts to go` : 'Ipakita sa counter' }; })]; }
+      return { n: r.n, ready: !!c && left <= 0, frac: Math.min(1, p / r.cost), txt: !c ? `${r.cost} pts` : left > 0 ? `${php(left)} pts to go` : 'Show at the counter' }; })]; }
 function nextUp(id) { const rows = rewardRows(id), r = rows.filter(x => x.ready); if (r.length) return `Ready: ${r.map(x => x.n).join(', ')}`;
   const n = rows.sort((a, b) => b.frac - a.frac)[0]; return n ? `${n.txt} → ${n.n}` : ''; }
 function deltaParts(id, d) { const b = BIZ[id]; return [...b.goals.filter(g => d.s[g.id]).map(g => `+${d.s[g.id]} ${g.name}`), ...(d.pts ? [`+${d.pts} pts`] : [])]; }
@@ -506,11 +509,11 @@ const VA = {
   qr() { const b = BIZ[S.biz], t = textOn(b.color);
     return `<div class="a-sheetwrap" data-qr><div class="a-scrim" data-act="closeqr"></div><div class="a-sheet"><div class="a-grab"></div>
       <div class="a-shh" style="background:${b.color};color:${t}">${logo(b, 36, t, b.color)}<span>${b.name}</span><button data-act="closeqr">${ICON.x(t)}</button></div>
-      <div class="a-qrbox">${qrSVG(7, 280)}</div><div class="code">${b.code}</div><p class="qrp">Ipakita sa counter · Show this at the counter</p>
+      <div class="a-qrbox">${qrSVG(7, 280)}</div><div class="code">${MEMBER_CODE}</div><p class="qrp">Show this at the counter</p>
       <p class="wait"><i class="pulse"></i>Waiting for the counter…</p></div></div>`; },
   cele() { const o = S.overlay, b = BIZ[o.id], t = textOn(b.color), g = o.goals[0];
     return `<div class="a-cele" data-overlay data-act="dismiss">${confetti(b.color)}<div class="a-celecard sticker" style="background:${b.color};color:${t}">
-      <div class="g">${ICON.gift(INK, '62%')}</div><h2>${CHEER}</h2><p>Reward ready · ${g.reward}</p><small>${b.name} · Ipakita lang sa counter</small></div></div>`; },
+      <div class="g">${ICON.gift(INK, '62%')}</div><h2>${g.reward}!</h2><p>Reward ready</p><small>${b.name} · Show this at the counter</small></div></div>`; },
   stamp: { sel: '.a-celecard', html: '<div class="a-redeemed">REDEEMED</div>' },
 };
 
@@ -546,10 +549,10 @@ const VB = {
       ${c ? `<div class="dock"><button class="btn ink" data-act="qr">${ICON.qr('#fff')} Show Card QR</button></div>` : ''}
       ${A && A.kind === 'give' ? `<div class="b-receipt sticker" style="--hold:${this.base + 250}ms"><small>${b.name} · just now</small>${deltaParts(id, A.delta).map((p, i) => `<div class="b-line" style="--i:${i}">${p}</div>`).join('')}</div>` : ''}
       ${S.qr ? this.qr() : ''}`; },
-  ticket(g) { return `<div class="b-ticket sticker" data-overlay data-act="dismiss"><span class="tg">${ICON.gift(INK, '62%')}</span><div><b>${CHEER}</b><span>Reward ready · ${g.reward}</span></div></div>`; },
+  ticket(g) { return `<div class="b-ticket sticker" data-overlay data-act="dismiss"><span class="tg">${ICON.gift(INK, '62%')}</span><div><b>${g.reward}!</b><span>Reward ready</span></div></div>`; },
   qr() { const b = BIZ[S.biz], t = textOn(b.color);
     return `<div class="b-qr" data-qr style="background:${b.color};color:${t}"><div class="b-qrtop">${logo(b, 40, t, b.color)}<span>${b.name}</span><button class="b-back" data-act="closeqr" style="background:${alpha(t, .16)}">${ICON.x(t)}</button></div>
-      <div class="b-qrpanel sticker">${qrSVG(7, 290)}</div><div class="b-code">${b.code}</div><p style="font-weight:700;font-size:16px">Show this at the counter</p>
+      <div class="b-qrpanel sticker">${qrSVG(7, 290)}</div><div class="b-code">${MEMBER_CODE}</div><p style="font-weight:700;font-size:16px">Show this at the counter</p>
       <p class="wait"><i class="pulse"></i>Waiting for the counter…</p></div>`; },
   stamp: { sel: null, html: '<span class="b-stamp">REDEEMED</span>' },
 };
@@ -560,6 +563,7 @@ function cCard(id, o = {}) { const b = BIZ[id], t = textOn(b.color), c = S.cards
   return `<div class="c-card sticker${c ? '' : ' ghost'}${o.deal ? ' deal' : ''}" ${o.tap ? `data-act="open:${id}"` : ''} style="background:${b.color};color:${t}">
     ${readyOf(id).length ? '<span class="c-rs">READY</span>' : ''}
     <div class="c-ch">${logo(b, 56, t, b.color)}<div><b>${b.name}</b><span>${b.kind}</span></div></div>${body}
+    ${c && b.goals.some(g => g.need - (c.s[g.id] || 0) === 1) ? '<span class="callout">Isang stamp na lang!</span>' : ''}
     <div class="c-foot">${c ? nextUp(id) : ''}</div></div>`; }
 const ring = (f, ready) => { const C = 2 * Math.PI * 30; return `<svg width="74" height="74" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="${ready ? '#fff' : PAPER}" stroke="#EBDCC0" stroke-width="7"/>${f > 0 ? `<circle cx="36" cy="36" r="30" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 36 36)"/>` : ''}<g transform="translate(22 22)">${ICON.gift(INK, '28')}</g></svg>`; };
 const VC = {
@@ -583,7 +587,7 @@ const VC = {
     return `${statusBar(INK)}<div class="scroll"><div class="c-pad">
       <div class="c-nav"><button class="ib" data-act="back">${ICON.back(INK)}</button><span>${c ? 'Card' : 'Join'}</span><span style="width:44px"></span></div>
       <div class="c-hero">${cCard(id)}${c ? '' : '<div class="c-joinbtn"><button class="btn" data-act="join">Add to Wallet</button></div>'}</div>
-      ${A && A.kind === 'give' ? `<div class="c-deltas">${deltaParts(id, A.delta).map((p, i) => `<span class="c-delta" style="--d:${i * 170}ms">${p}</span>`).join('')}</div>` : ''}
+      ${A && A.kind === 'give' ? `<div class="c-deltas"><div class="c-thanks">Salamat, suki!</div>${deltaParts(id, A.delta).map((p, i) => `<span class="c-delta" style="--d:${200 + i * 170}ms">${p}</span>`).join('')}</div>` : ''}
       <h2 class="c-h2" style="${c ? '' : 'margin-top:50px'}">Rewards</h2>
       <div class="c-rgrid">${rewardRows(id).map(r => `<div class="c-rt sticker${r.ready ? ' ready' : ''}">${ring(r.frac, r.ready)}<b>${r.n}</b><span>${r.txt}</span></div>`).join('')}</div>
       <h2 class="c-h2">Menu</h2>${this.menu(b)}
@@ -593,9 +597,9 @@ const VC = {
   qr() { const b = BIZ[S.biz], t = textOn(b.color);
     return `<div class="c-qr" data-qr data-act="closeqr"><div class="flip">
       <div class="c-face cardside" style="background:${b.color};color:${t}">${logo(b, 96, t, b.color)}<b>${b.name}</b></div>
-      <div class="c-face qrside"><div class="c-qrh" style="background:${b.color};color:${t}">${logo(b, 32, t, b.color)}${b.name}</div>${qrSVG(7, 270)}<div class="code" style="margin-top:0">${b.code}</div><p class="qrp">Ipakita sa counter</p><p class="wait" style="margin-top:0"><i class="pulse"></i>Waiting for the counter…</p></div></div></div>`; },
+      <div class="c-face qrside"><div class="c-qrh" style="background:${b.color};color:${t}">${logo(b, 32, t, b.color)}${b.name}</div>${qrSVG(7, 270)}<div class="code" style="margin-top:0">${MEMBER_CODE}</div><p class="qrp">Show this at the counter</p><p class="wait" style="margin-top:0"><i class="pulse"></i>Waiting for the counter…</p></div></div></div>`; },
   cele() { const o = S.overlay, b = BIZ[o.id], t = textOn(b.color), g = o.goals[0];
-    return `<div class="c-cele" data-overlay data-act="dismiss" style="background:${b.color};color:${t}">${confetti(b.color)}${logo(b, 70, t, b.color)}<h2>${CHEER}</h2><p><b>${g.reward}</b>${b.name}</p><div class="c-stampbox"><div class="c-big">READY</div></div><small>Ipakita lang sa counter</small></div>`; },
+    return `<div class="c-cele" data-overlay data-act="dismiss" style="background:${b.color};color:${t}">${confetti(b.color)}${logo(b, 70, t, b.color)}<h2>${g.reward}!</h2><p><b>Reward ready</b>${b.name}</p><div class="c-stampbox"><div class="c-big">READY</div></div><small>Show this at the counter</small></div>`; },
   menu: b => `<div class="c-menu">${b.items.map(it => `<div class="c-mi"><div><b>${it.n}</b><em>₱${php(it.p)}</em></div><div class="earn">${earn(b, it)}</div></div>`).join('')}${everyLine(b)}</div>`,
   stamp: { sel: '.c-stampbox', html: '<div class="c-big red">REDEEMED</div>' },
 };
@@ -605,7 +609,9 @@ const VD = { ...VC, key: 'D', name: 'Chosen: C + B menu',
   sub: "Direction C, with the Menu as B's 2-column tiles (no tabs)",
   notes: ['<b>Chosen direction.</b> Everything is C: the swipe Wallet, the Card as the page header, the QR on the back of the Card, the pills-then-slam landing and the full-screen READY stamp.',
     "<b>Menu</b> is B's 2-column tiles: an initials tile in a tint of the shop's color, the name, the ₱ price and the earn chips. Rewards stay above it, with no tabs.",
-    '<b>Reward ready</b> says the fixed "Panalo!" with the Reward name under it.',
+    '<b>Reward ready</b> uses the template "{Reward name}! Reward ready", so beat 5 reads "Libreng gupit! Reward ready".',
+    "<b>Card QR:</b> every Card's back shows Bea's one 6-digit Member code (123 456) in that Business's brand.",
+    '<b>Copy:</b> "Salamat, suki!" heads the pills when a Give lands, and "Isang stamp na lang!" sits on a Card one Stamp from its Reward. Everything else is English.',
     '<b>Gupit Kanto</b> is seeded with 35 pts, so ₱50 off becomes Ready with the 10th Stamp.'],
   menu: b => `<div style="padding:0 20px">${bTiles(b)}</div>` };
 const V = { A: VA, B: VB, C: VC, D: VD }, KEYS = ['A', 'B', 'C', 'D'];
@@ -644,7 +650,7 @@ async function join(id, instant) { if (S.cards[id]) return; const b = BIZ[id];
   if (instant) { S.screen = 'biz'; return; }
   S.screen = V[S.v].joinTo === 'wallet' ? 'wallet' : 'biz';
   S.anim = { kind: 'join', id }; render();
-  await wait(800); toast('Nasa Wallet mo na! ✓'); await wait(1000); S.anim = null; }
+  await wait(800); toast('Added to your Wallet ✓'); await wait(1000); S.anim = null; }
 async function closeQR() { const q = $('#view [data-qr]'); if (q) { q.classList.add('out'); await wait(450); } S.qr = false; }
 async function showQR(id, instant) { if (!S.cards[id]) return;
   if (!(S.screen === 'biz' && S.biz === id)) { S.screen = 'biz'; S.biz = id; S.bTab = null; S.overlay = null; if (!instant) { render(); await wait(800); } }
