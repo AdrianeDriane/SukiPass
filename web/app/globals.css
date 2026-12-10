@@ -76,4 +76,127 @@
   .field-sm[aria-invalid="true"] {
     @apply border-error;
   }
+
+  /* ---- The Member's phone screens: the prototype's variant D. ---- */
+
+  /* The tilted READY stamp on the corner of a Card with a Reward ready. */
+  .ready-stamp {
+    @apply rounded-[10px] border-[2.5px] border-ink bg-primary px-[11px] py-[5px] font-display text-[17px] font-bold tracking-[.1em] text-ink shadow-[0_3px_0_var(--color-ink)];
+    transform: rotate(8deg);
+  }
+  /* "Isang stamp na lang!" on a Card one Stamp from its Reward. */
+  .callout {
+    @apply rounded-xl border-[2.5px] border-ink bg-primary px-3 py-1 font-display text-lg font-bold text-ink shadow-[0_3px_0_var(--color-ink)];
+    transform: rotate(-1deg);
+  }
+  .toast {
+    @apply fixed left-1/2 z-50 rounded-full bg-ink px-5 py-[13px] font-display text-[17px] font-semibold whitespace-nowrap text-white shadow-[0_4px_0_#000];
+    bottom: calc(env(safe-area-inset-bottom) + 48px);
+    animation: toast 2.8s both;
+  }
+  /* The pager under the Wallet's rail: the current Card's dot is long, a ready Card's is mango. */
+  .pager-dot {
+    @apply h-3 w-3 rounded-[9px] border-2 border-ink bg-surface transition-[width] duration-200;
+  }
+  .pager-dot[data-ready] {
+    @apply bg-primary;
+  }
+  .pager-dot[data-on] {
+    @apply w-[30px];
+  }
+  /* A new Card deals in from the right, into first place. */
+  .deal {
+    animation: deal 0.85s 0.15s both cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+  .pulse-dot {
+    @apply mr-[9px] inline-block size-[11px] rounded-full bg-success;
+    animation: pulse 1.2s infinite;
+  }
+
+  /* The Card QR: the Card flips over and grows, with the QR on its white back. */
+  .card-qr {
+    @apply fixed inset-0 z-40 grid place-items-center bg-[rgba(30,35,71,.6)];
+    perspective: 1300px;
+    animation: fade-in 0.3s both;
+  }
+  .card-qr-flip {
+    @apply relative;
+    width: min(350px, calc(100vw - 32px));
+    height: min(600px, calc(100dvh - 48px));
+    transform-style: preserve-3d;
+    animation: flip-in 0.7s both cubic-bezier(0.3, 1.15, 0.4, 1);
+  }
+  .card-qr[data-closing] {
+    animation: fade-out 0.4s 0.25s both;
+  }
+  .card-qr[data-closing] .card-qr-flip {
+    animation: flip-out 0.55s both ease-in;
+  }
+  .card-qr-face {
+    @apply absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[26px] border-[3px] border-ink p-5 shadow-[0_6px_0_var(--color-ink)];
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  /* The front starts facing the Member and turns away as the back comes round. */
+  .card-qr-front {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes deal {
+  0% {
+    transform: translateX(140%) rotate(20deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 18px);
+  }
+  10%,
+  84% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(47, 158, 68, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 13px rgba(47, 158, 68, 0);
+  }
+}
+@keyframes flip-in {
+  0% {
+    transform: rotateY(180deg) scale(0.62);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes flip-out {
+  0% {
+    transform: none;
+  }
+  100% {
+    transform: rotateY(-180deg) scale(0.62);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }

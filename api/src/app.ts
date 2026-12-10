@@ -5,7 +5,9 @@ import { HttpError } from "./http-error";
 import { authRoutes } from "./routes/auth";
 import { ownerBusinessRoutes } from "./routes/owner-business";
 import { businessPageRoutes } from "./routes/business-page";
+import { memberRoutes } from "./routes/members";
 import { onboardingRoutes } from "./routes/onboarding";
+import { walletRoutes } from "./routes/wallet";
 
 export function createApp() {
   const app = express();
@@ -17,6 +19,8 @@ export function createApp() {
   app.use(ownerBusinessRoutes);
   app.use(onboardingRoutes);
   app.use(businessPageRoutes);
+  app.use(memberRoutes);
+  app.use(walletRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });

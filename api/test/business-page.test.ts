@@ -72,6 +72,53 @@ describe("GET /businesses/:slug", () => {
     ]);
   });
 
+  it("leaves the Card out without a Member token", async () => {
+    const res = await request(app).get("/businesses/gupit-kanto");
+
+    expect(res.body).not.toHaveProperty("card");
+  });
+
+  it("includes the Member's Card, in the Card shape, with a Member token", async () => {
+    const { token } = (await request(app).post("/members").send({ name: "Bea Santos", mobile: "0917 555 0123" })).body;
+    const page = await request(app).get("/businesses/gupit-kanto");
+    await request(app).post("/me/cards").set("Authorization", `Bearer ${token}`).send({ businessId: page.body.id });
+
+    const res = await request(app).get("/businesses/gupit-kanto").set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ name: "Gupit Kanto", items: expect.any(Array) });
+    expect(res.body.card).toMatchObject({
+      business: { name: "Gupit Kanto", slug: "gupit-kanto" },
+      goals: [{ name: "Suki Cuts", count: 0, fill: 10 }],
+      points: 0,
+      rewards: [
+        { name: "Libreng gupit", kind: "stamps", need: 10, ready: false },
+        { name: "₱50 off", kind: "points", need: 50, ready: false },
+        { name: "Free hair wash", kind: "points", need: 120, ready: false },
+        { name: "Libreng gupit", kind: "points", need: 300, ready: false },
+      ],
+    });
+  });
+
+  it("says a signed-in Member has no Card here yet with a null Card", async () => {
+    const { token } = (await request(app).post("/members").send({ name: "Bea Santos", mobile: "0917 555 0123" })).body;
+
+    const res = await request(app).get("/businesses/gupit-kanto").set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.card).toBeNull();
+  });
+
+  it("still shows the page, with no Card, for an owner token or a token that doesn't check out", async () => {
+    const owner = await request(app).post("/auth/login").send({ email: "gupit@sukipass.demo", password: "suki1234" });
+
+    for (const token of [owner.body.token, "not-a-token"]) {
+      const res = await request(app).get("/businesses/gupit-kanto").set("Authorization", `Bearer ${token}`);
+      expect(res.status).toBe(200);
+      expect(res.body).not.toHaveProperty("card");
+    }
+  });
+
   it("gives 404 for an unknown slug", async () => {
     const res = await request(app).get("/businesses/no-such-shop");
 

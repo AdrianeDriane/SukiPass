@@ -1,0 +1,49 @@
+import request from "supertest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "../src/app";
+import { seed } from "../src/seed";
+
+const app = createApp();
+
+let ownerToken: string;
+let memberToken: string;
+let gupitId: string;
+
+beforeEach(async () => {
+  await seed();
+  ownerToken = (await request(app).post("/auth/login").send({ email: "gupit@sukipass.demo", password: "suki1234" })).body.token;
+  memberToken = (await request(app).post("/members").send({ name: "Bea Santos", mobile: "0917 555 0123" })).body.token;
+  gupitId = (await request(app).get("/businesses/gupit-kanto")).body.id;
+});
+
+const as = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+describe("roles", () => {
+  it("refuses a Member token on owner routes", async () => {
+    const auth = as(memberToken);
+
+    expect((await request(app).get("/business").set(auth)).status).toBe(403);
+    expect((await request(app).get("/presets").set(auth)).status).toBe(403);
+    expect((await request(app).post("/business/onboarding").set(auth).send({})).status).toBe(403);
+    expect((await request(app).post("/uploads/logos").set(auth)).status).toBe(403);
+  });
+
+  it("refuses an owner token on Member routes", async () => {
+    const auth = as(ownerToken);
+
+    expect((await request(app).get("/me/wallet").set(auth)).status).toBe(403);
+    expect((await request(app).post("/me/cards").set(auth).send({ businessId: gupitId })).status).toBe(403);
+  });
+
+  it("asks for a sign-in on Member routes with no token", async () => {
+    expect((await request(app).get("/me/wallet")).status).toBe(401);
+    expect((await request(app).post("/me/cards").send({ businessId: gupitId })).status).toBe(401);
+  });
+
+  it("asks a Member to sign in again once a reseed has wiped them", async () => {
+    await seed();
+
+    expect((await request(app).get("/me/wallet").set(as(memberToken))).status).toBe(401);
+    expect((await request(app).post("/me/cards").set(as(memberToken)).send({ businessId: gupitId })).status).toBe(401);
+  });
+});

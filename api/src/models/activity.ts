@@ -26,6 +26,8 @@ const activitySchema = new Schema({
   pointsSpent: { type: Number, default: undefined },
 });
 activitySchema.index({ business: 1, at: -1 });
+// The Wallet's latest activity id, and the phone's poll for newer ones.
+activitySchema.index({ member: 1, _id: -1 });
 
 export type ActivityDoc = InferSchemaType<typeof activitySchema>;
 export const Activity = model("Activity", activitySchema, "activities");

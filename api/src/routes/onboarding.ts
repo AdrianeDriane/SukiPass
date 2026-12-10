@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireRole } from "../auth";
 import { HttpError, parseBody } from "../http-error";
 import { Business } from "../models";
+import { MONGO_DUPLICATE_KEY } from "../mongo";
 import { PRESETS } from "../presets";
 import { programInput } from "../program";
 import { slugify } from "../slug";
@@ -32,8 +33,6 @@ const onboardingBody = z.object({
   program: programInput,
 });
 
-/** The error code MongoDB gives when a unique index, here the slug, is already taken. */
-const MONGO_DUPLICATE_KEY = 11000;
 const PROGRAM_ALREADY_SET = "Your Program is already set. It can't change once onboarding is done.";
 
 // Checks and saves the name, logo, color and Program in one go, and sets the slug from the name.
