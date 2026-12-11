@@ -38,6 +38,7 @@ Everything runs on the laptop. Nothing is deployed.
 | Dev mode, API and web with hot reload (laptop only, too slow for the phone) | `npm run dev` |
 | API tests (needs MongoDB running) | `npm test` |
 | Type check | `npm run typecheck` |
+| Rebuild the slides, then their PDF | `npm run pitch`, then `npm run pitch:pdf` |
 
 **Bea's seeded Wallet** (after every `npm run seed`)
 
@@ -57,6 +58,7 @@ Everything runs on the laptop. Nothing is deployed.
 - [ ] **The phone**: an iPhone with Safari, or an Android phone with Chrome.
 - [ ] **A phone hotspot** that both the laptop and the phone join. Venue Wi-Fi often blocks devices from seeing each other, so don't rely on it. If the phone that shows the Wallet also runs the hotspot, that works too.
 - [ ] **Internet** for the installs, `npm install` and `npm run build -w web` (the build downloads the fonts). A hotspot with mobile data is enough.
+- [ ] **For the slides:** an HDMI adapter if the laptop drives the projector, or `pitch\SukiPass-pitch.pdf` on a USB stick if the venue's computer runs the slides.
 
 > On a Mac instead? See [If the laptop is a Mac](#if-the-laptop-is-a-mac) at the end.
 
@@ -201,6 +203,10 @@ You upload it during the live onboarding:
 ```powershell
 Copy-Item demo\kape-tayo-logo.svg ([Environment]::GetFolderPath('Desktop'))
 ```
+
+### 1.11 Install the slide fonts
+
+Do this only if this laptop will show the slides from the `.pptx`. Open the `pitch\fonts` folder, select the five `.ttf` files, right-click, then choose **Install** (on Windows 11: **Show more options → Install**). Without them, PowerPoint swaps in another font. The PDF doesn't need them. [pitch/README.md](pitch/README.md) lists every slide.
 
 ---
 
@@ -349,13 +355,23 @@ This brings Bea back to her starting Cards and deletes Kapé Tayo, Juan and the 
 
 ---
 
-## 4. Demo script: the 4-minute pitch
+## 4. Pitch script: the slides and the live demo
 
-**The setup:** the judges stand around the laptop and the phone, with no projector. You play both the café owner (laptop) and Bea, the regular (phone). The goal is for them to see three things up close:
+**The setup:** a projector or TV shows the slides in [pitch/](pitch/). For the demo, the judges gather round the laptop and the phone, close up. You play both the café owner (laptop) and Bea, the regular (phone). The whole pitch takes about 4:50:
+
+| Part | Time | Where |
+| --- | --- | --- |
+| Opening slides 1–4 | 0:00–0:40 | projector |
+| Live demo, beats 1–6 | 0:40–4:20 | laptop and phone. Slide 5, *Live demo*, stays on the projector. |
+| Closing slides 6–7 | 4:20–4:50 | projector |
+
+The slides cover the problem and the pricing, so the demo doesn't repeat them. The goal of the demo is for the judges to see three things up close:
 
 1. a shop sets up its own digital Card in about a minute;
 2. a regular joins with the phone's own camera, with no app;
 3. Stamps and Rewards land on the phone the moment the counter gives them.
+
+Slides 8–13 are a backup section. The pitch stops at slide 7, so nobody sees them unless the demo fails (see 4.3).
 
 ### 4.1 Thirty minutes before
 
@@ -371,29 +387,52 @@ This brings Bea back to her starting Cards and deletes Kapé Tayo, Juan and the 
   - [ ] **Tab 2** (`Ctrl+T`): `http://localhost:3000/signin` → `gupit@sukipass.demo` / `suki1234` → Counter mode. Allow the camera. Rehearse one scan: hold up Bea's Card QR, check that her Card appears, then click **Next Member**. A scan alone changes nothing.
   - [ ] Zoom in (`Ctrl` + `+`) to about 125% so the judges can read it at arm's length. Close every other app and tab.
   - [ ] `kape-tayo-logo.svg` is on the Desktop (step 1.10).
+- [ ] **Slides**, one of these two:
+  - [ ] **The venue's computer runs them:** give the organizers `pitch\SukiPass-pitch.pdf`, which has the fonts built in. It has no speaker notes, but every line is in 4.2.
+  - [ ] **The laptop drives the projector:** the fonts are installed (step 1.11). Press `Win`+`P` → **Extend**. Open `pitch\SukiPass-pitch.pptx`. In **Slide Show → Set Up Slide Show**, set the slide show monitor to the projector and untick **Use Presenter View**. Start from slide 1, and keep Chrome on the laptop's own screen. During the demo the projector keeps slide 5. To go on afterwards, `Alt`+`Tab` to **PowerPoint Slide Show** and press `→`.
 - [ ] Charge both devices. Phone on a charger if you can.
 
 ### 4.2 The beats
 
-| # | Time | Laptop | Phone |
-| --- | --- | --- | --- |
-| 1 | 0:00–0:20 | Landing page → **Simulan na** | — |
-| 2 | 0:20–1:20 | Onboard Kapé Tayo → **Join QR** | — |
-| 3 | 1:20–1:50 | Join QR on screen | Camera → Business page → **Add to Wallet** |
-| 4 | 1:50–2:40 | Kapé Tayo Counter mode: scan, then Give | Card QR → Stamps thump in, Points roll up |
-| 5 | 2:40–3:30 | Gupit Kanto Counter mode (tab 2): Give Haircut, then Redeem | **Reward ready!**, then REDEEMED |
-| 6 | 3:30–4:00 | Gupit Kanto dashboard → landing page pricing → close | — |
+| # | Time | Projector | Laptop | Phone |
+| --- | --- | --- | --- | --- |
+| — | 0:00–0:40 | Slides 1–4 | — | — |
+| 1 | 0:40–0:50 | Slide 5 | Landing page → **Simulan na** | — |
+| 2 | 0:50–1:50 | Slide 5 | Onboard Kapé Tayo → **Join QR** | — |
+| 3 | 1:50–2:20 | Slide 5 | Join QR on screen | Camera → Business page → **Add to Wallet** |
+| 4 | 2:20–3:10 | Slide 5 | Kapé Tayo Counter mode: scan, then Give | Card QR → Stamps thump in, Points roll up |
+| 5 | 3:10–4:00 | Slide 5 | Gupit Kanto Counter mode (tab 2): Give Haircut, then Redeem | **Reward ready!**, then REDEEMED |
+| 6 | 4:00–4:20 | Slide 5 | Gupit Kanto dashboard | — |
+| — | 4:20–4:50 | Slides 6–7 | — | — |
 
-#### Beat 1: the problem (0:00–0:20), laptop tab 1
+Each slide's speaker notes hold the same lines as below.
+
+#### Opening slides (0:00–0:40), projector
+
+**Slide 1, title (5 s):**
+> "Hi! This is SukiPass: digital stamp cards for Philippine shops."
+
+**Slide 2, the problem (12 s):**
+> "Every suki in the Philippines has a drawer full of paper stamp cards. They get lost, they get wet, and nobody remembers which shop they're one stamp away at. And the shop learns nothing about who keeps coming back."
+
+**Slide 3, the market (13 s):**
+> "And this isn't a niche. The Philippines has 1.24 million MSMEs: 99.63% of all businesses, and nine in ten are micro shops. About 190,000 of them serve food or lodging, and cafés and milk tea shops are where we start. Their regulars are ready: in 2025, 72% of payments to shops were already digital."
+
+**Slide 4, what SukiPass is (10 s):**
+> "SukiPass puts each shop's own card on its regulars' phones, with no app to download. One Wallet, and every shop keeps its own brand. The shop sets up its Card, puts up a Join QR, and gives Stamps at the counter."
+
+**Do:** press `→` to slide 5, *Live demo*, and walk to the laptop. Slide 5 stays up for the whole demo.
+
+#### Beat 1: into the demo (0:40–0:50), laptop tab 1
 
 **Show:** the landing page hero, with the fanned Cards.
 
 **Say:**
-> "Every suki in the Philippines has a drawer full of paper stamp cards. They get lost, they get wet, and nobody remembers which shop they're one stamp away at. The shop learns nothing about who keeps coming back. SukiPass puts each shop's own card on its regulars' phones, with no app to download. Let me show you. I just opened a café, Kapé Tayo."
+> "Let me show you. I just opened a café, Kapé Tayo."
 
 **Do:** click **Simulan na**.
 
-#### Beat 2: a shop sets up in a minute (0:20–1:20), laptop tab 1
+#### Beat 2: a shop sets up in a minute (0:50–1:50), laptop tab 1
 
 **Do:**
 
@@ -407,7 +446,7 @@ This brings Bea back to her starting Cards and deletes Kapé Tayo, Juan and the 
 **Say** while you click:
 > "My logo, my color: this is exactly what my customers will see. I pick what kind of shop I am, and I get a ready-made loyalty program. Balik-Balik gives a stamp every visit, Latte Lover gives a stamp for every iced latte, and there are points on everything. I can tweak it, but it already works. That's it. Kapé Tayo is live, and here's my Join QR for the counter."
 
-#### Beat 3: a regular joins with no app (1:20–1:50), phone
+#### Beat 3: a regular joins with no app (1:50–2:20), phone
 
 **Do:** open the phone's **camera app** and point it at the Join QR on the laptop. Tap the link. On Kapé Tayo's Business page, tap **Add to Wallet**. The Card deals into Bea's Wallet.
 
@@ -416,7 +455,7 @@ This brings Bea back to her starting Cards and deletes Kapé Tayo, Juan and the 
 
 Hold the phone up so the judges see the Card slide in and *"Added to your Wallet ✓"*.
 
-#### Beat 4: Stamps land live (1:50–2:40), laptop tab 1 + phone
+#### Beat 4: Stamps land live (2:20–3:10), laptop tab 1 + phone
 
 **Do:**
 
@@ -433,7 +472,7 @@ Click Confirm, and let the animation speak. Then:
 
 > "The stamps land the moment I confirm. Nobody taps anything on her phone."
 
-#### Beat 5: the wow, a Reward unlocks (2:40–3:30), laptop tab 2 + phone
+#### Beat 5: the wow, a Reward unlocks (3:10–4:00), laptop tab 2 + phone
 
 **Do:**
 
@@ -455,17 +494,24 @@ Click Confirm, and let the animation speak. Then:
 **Say:**
 > "Redeemed. The card resets, and she's already working toward the next one."
 
-#### Beat 6: the owner's view and the business model (3:30–4:00), laptop
+#### Beat 6: the owner's view (4:00–4:20), laptop tab 2
 
 **Do:** in tab 2, click **Dashboard**.
 
 **Say:**
 > "And the owner finally sees who comes back: Members, Visits this week and Rewards redeemed. Bea's haircut from ten seconds ago is right at the top."
 
-**Do:** switch to tab 1, open `http://localhost:3000/#pricing` (or the landing page's **Pricing** link).
+**Do:** go back to the projector and press `→` to slide 6. If the laptop drives the projector, `Alt`+`Tab` to **PowerPoint Slide Show** first.
 
-**Say:**
-> "It's free for a shop's first 50 suki, and ₱299 a month, about ₱10 a day, for up to 500. Every tier gets the whole product. Bawat balik, may stamp. Every visit counts. That's SukiPass."
+#### Closing slides (4:20–4:50), projector
+
+**Slide 6, pricing (15 s):**
+> "It's free for a shop's first 50 suki, and ₱299 a month, about ₱10 a day, for up to 500. Every tier gets the whole product."
+
+**Slide 7, close (15 s):**
+> "Bawat balik, may stamp. Every visit counts. Next up are multiple branches and Staff accounts. That's SukiPass. Thank you!"
+
+Stop at slide 7. The slides after it are the backup section.
 
 ### 4.3 If something breaks on stage
 
@@ -477,6 +523,7 @@ Click Confirm, and let the animation speak. Then:
 | The phone can't reach the laptop at all | Open a narrow Chrome window on the laptop at `http://<laptop-ip>:3000/wallet`, sign in as Bea, and use it as the phone. In Counter mode, type `123456` instead of scanning. |
 | A page says *"Can't reach SukiPass"* | Check that terminal 1 (the API) is still running, then reload the page. |
 | You need to restart the run | `npm run seed`, reload the tabs, and sign up Kapé Tayo again. |
+| The demo can't go on at all (no network, the laptop froze) | On the slides, type `9` and press `Enter`. Slides 9–13 show beats 2–6 in screenshots: narrate them with the same lines. Then type `6` and press `Enter` for pricing. |
 
 ### 4.4 Questions judges may ask
 
@@ -484,6 +531,7 @@ Click Confirm, and let the animation speak. Then:
 - **"How does the phone update so fast?"** The Wallet checks for new activity every second while it's open, so a Give or Redeem shows up within about a second.
 - **"What if a customer changes phones?"** They enter the same mobile number, and their Wallet comes back.
 - **"Can the shop change its program?"** It picks a preset and edits it during setup. After that, the Program is fixed, so Members' Cards never change rules under them.
+- **"Where do the market numbers come from?"** From two government sources. DTI's 2024 Philippine MSME Statistics, built on the PSA's 2024 List of Establishments, gives the 1.24M MSMEs (99.63%) and the 15.41% in food and lodging. The BSP's 2025 Report on E-payments Measurement, page 4, gives the 72% of merchant payments that were digital in 2025. The 190K+ is our own arithmetic: 15.41% × 1,236,908. [pitch/SOURCES.md](pitch/SOURCES.md) has the links and the exact figures.
 - **"What's built and what's mocked?"** Everything on stage really runs against the API and database. The pricing tiers are static, and Bea's starting Cards and Gupit Kanto's 4 weeks of history are seeded.
 
 ---

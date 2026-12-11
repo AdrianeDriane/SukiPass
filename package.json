@@ -9,9 +9,12 @@
     "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w api\" \"npm run dev -w web\"",
     "seed": "npm run seed -w api",
     "test": "npm test -w api",
-    "typecheck": "npm run typecheck -w api && npm run typecheck -w web"
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "pitch": "node pitch/build-deck.mjs",
+    "pitch:pdf": "powershell -NoProfile -ExecutionPolicy Bypass -File pitch/export-pdf.ps1"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "pptxgenjs": "^4.0.1"
   }
 }
