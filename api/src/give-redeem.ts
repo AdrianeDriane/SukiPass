@@ -44,12 +44,16 @@ export type ScannedCard = {
   card: HydratedDocument<CardDoc>;
 };
 
-/** Who and where an activity is about, the same for a visit and a redeem. */
-const activityAbout = ({ business, member, card }: ScannedCard) => ({
+/**
+ * Who and where an activity is about, the same for a visit and a redeem, and the Card's Stamps and
+ * Points just after it.
+ */
+const activityAbout = ({ business, member, card }: ScannedCard, updated: HydratedDocument<CardDoc>) => ({
   business: business._id,
   card: card._id,
   member: member._id,
   memberName: member.name,
+  cardAfter: { stamps: updated.stamps, points: updated.points },
 });
 
 /**
@@ -74,7 +78,7 @@ export async function give(scanned: ScannedCard, rawItems: Count[]) {
   if (!updated) throw new HttpError(404, "That Card is gone");
   const activity = await Activity.create({
     kind: "visit",
-    ...activityAbout(scanned),
+    ...activityAbout(scanned, updated),
     items,
     stampsAdded,
     pointsAdded,
@@ -127,7 +131,7 @@ export async function redeem(scanned: ScannedCard, rawRewards: Count[]) {
 
   const activity = await Activity.create({
     kind: "redeem",
-    ...activityAbout(scanned),
+    ...activityAbout(scanned, updated),
     rewards,
     stampsUsed,
     pointsSpent,

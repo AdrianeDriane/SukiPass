@@ -12,13 +12,14 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { body?: unknown; token?: string | null };
+type Options = { body?: unknown; token?: string | null; signal?: AbortSignal };
 
 /**
  * Calls the SukiPass API: a GET, or a POST when there is a body. A FormData body goes as a file
- * upload, anything else as JSON. The token goes in the Authorization header, never a cookie.
+ * upload, anything else as JSON. The token goes in the Authorization header, never a cookie. An
+ * aborted call throws, even when its response had already started arriving.
  */
-export async function api<T>(path: string, { body, token }: Options = {}): Promise<T> {
+export async function api<T>(path: string, { body, token, signal }: Options = {}): Promise<T> {
   const isJson = body !== undefined && !(body instanceof FormData);
   let res: Response;
   try {
@@ -29,11 +30,13 @@ export async function api<T>(path: string, { body, token }: Options = {}): Promi
         ...(token && { Authorization: `Bearer ${token}` }),
       },
       body: isJson ? JSON.stringify(body) : (body as FormData | undefined),
+      signal,
     });
   } catch {
     throw new ApiError(0, "Can't reach SukiPass. Check the connection and try again.");
   }
   const data = await res.json().catch(() => ({}));
+  signal?.throwIfAborted();
   if (!res.ok) throw new ApiError(res.status, data.error ?? "Something went wrong", data.issues);
   return data as T;
 }

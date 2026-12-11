@@ -1,14 +1,16 @@
 import type { HydratedDocument } from "mongoose";
 import type { BusinessDoc } from "./models/business";
-import type { CardDoc } from "./models/card";
 import { programRewards, type Program } from "./program";
+
+/** A Card's balances: its Stamp count per Stamp goal id, and its Points. A Card, or one as it stood. */
+export type Balance = { stamps?: Map<string, number> | null; points: number };
 
 /**
  * The one Card shape every route returns a Card in: the Business's brand, each Stamp goal's count,
  * the Points balance, and every Reward with how far the Card is from it. The API does all the Reward
  * maths here, so the web app only displays it.
  */
-export function cardShape(business: HydratedDocument<BusinessDoc>, card: HydratedDocument<CardDoc>) {
+export function cardShape(business: HydratedDocument<BusinessDoc>, card: Balance) {
   const program = business.program as Program;
   const stamps = (goalId: string) => card.stamps?.get(goalId) ?? 0;
 

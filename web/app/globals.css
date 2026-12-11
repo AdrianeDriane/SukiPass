@@ -141,6 +141,85 @@
   .card-qr-front {
     transform: rotateY(180deg);
   }
+
+  /* ---- Landings: a Give or Redeem from the counter playing on the phone. Delays come from lib/landing.ts. ---- */
+
+  /* "Salamat, suki!" and the big mango pills drop in under the Card. */
+  .landing-thanks {
+    @apply font-display text-[30px] font-bold;
+    animation: drop-in 0.5s both cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  .landing-pill {
+    @apply rounded-full border-[2.5px] border-ink bg-primary px-4 py-[7px] font-display text-2xl font-bold whitespace-nowrap text-ink shadow-[0_3px_0_var(--color-ink)];
+    animation: drop-in 0.5s both cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  /* A new Stamp slams down from above like a rubber stamp, and a ring bursts out as it lands. --d is
+     its moment in the landing. */
+  .stamp-land {
+    animation: stamp-land 0.5s var(--d) both cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .stamp-land::after {
+    @apply absolute -inset-1 rounded-full border-[3px] border-current;
+    content: "";
+    animation: ring-burst 0.6s calc(var(--d) + 160ms) both;
+  }
+  /* A Stamp a Redeem used pops out of its slot. */
+  .stamp-ghost {
+    @apply absolute -inset-0.5 rounded-full;
+    animation: ghost-out 0.45s var(--d) both ease-in;
+  }
+  /* A rolling count pops as it lands. */
+  .roll-pop {
+    animation: num-pop 0.35s both;
+  }
+
+  /* Reward ready: a full-screen takeover in the Business's color. It wipes in from the middle, and
+     the screen shakes as READY slams down. */
+  .takeover {
+    @apply fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden p-[30px] text-center;
+    animation:
+      wipe-in 0.5s both cubic-bezier(0.2, 1, 0.3, 1),
+      shake 0.5s 1.05s both;
+  }
+  .takeover[data-out] {
+    animation: wipe-out 0.5s both ease-in;
+  }
+  .takeover-title {
+    @apply mt-[18px] font-display text-[62px] leading-[.95] font-bold;
+    animation: pop-big 0.6s 0.3s both cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  .takeover-sub {
+    @apply mt-3.5 font-display text-[22px] font-semibold;
+    animation: fade-in 0.4s 0.7s both;
+  }
+  .takeover-sub b {
+    @apply mb-1 block text-[34px] leading-[1.1] font-bold;
+  }
+  .takeover-foot {
+    @apply mt-[34px] text-base font-bold opacity-85;
+    animation: fade-in 0.4s 1.5s both;
+  }
+  /* The giant tilted stamps: READY slams in a second after the takeover, and REDEEMED slams over it. */
+  .big-stamp {
+    @apply rounded-[20px] border-[6px] border-ink bg-primary px-6 py-0.5 font-display text-[66px] font-bold tracking-[.08em] whitespace-nowrap text-ink shadow-[0_6px_0_var(--color-ink)];
+    transform: rotate(-12deg);
+    animation: slam-ready 0.45s 1s both cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .big-stamp-redeemed {
+    @apply absolute top-1/2 left-1/2 bg-surface text-[44px];
+    transform: translate(-50%, -50%) rotate(7deg);
+    animation: slam-redeemed 0.45s both cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .confetti {
+    @apply pointer-events-none absolute inset-0 overflow-hidden;
+  }
+  /* Each piece sets its own duration, delay and --spin. */
+  .confetti i {
+    @apply absolute -top-6 h-[17px] w-3 rounded-[3px] border-[1.5px] border-ink;
+    animation-name: confetti-fall;
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.6, 1);
+    animation-fill-mode: both;
+  }
 }
 
 @keyframes deal {
@@ -198,5 +277,127 @@
 @keyframes fade-out {
   to {
     opacity: 0;
+  }
+}
+@keyframes drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stamp-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-80px) scale(1.9);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ring-burst {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+@keyframes ghost-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+@keyframes num-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+}
+@keyframes wipe-in {
+  from {
+    clip-path: circle(0% at 50% 40%);
+  }
+  to {
+    clip-path: circle(150% at 50% 40%);
+  }
+}
+@keyframes wipe-out {
+  from {
+    clip-path: circle(150% at 50% 40%);
+  }
+  to {
+    clip-path: circle(0% at 50% 40%);
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-9px, 5px);
+  }
+  40% {
+    transform: translate(8px, -6px);
+  }
+  60% {
+    transform: translate(-6px, 3px);
+  }
+  80% {
+    transform: translate(4px, -2px);
+  }
+}
+@keyframes pop-big {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slam-ready {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(3.4);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+@keyframes slam-redeemed {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(7deg) scale(3.4);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(7deg) scale(1);
+  }
+}
+@keyframes confetti-fall {
+  to {
+    transform: translateY(110vh) rotate(var(--spin));
   }
 }

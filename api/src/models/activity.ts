@@ -14,6 +14,17 @@ const activitySchema = new Schema({
   member: { type: Schema.Types.ObjectId, ref: "Member", required: true },
   memberName: { type: String, required: true },
   at: { type: Date, default: Date.now },
+  /**
+   * The Card's Stamps and Points just after this activity, so the phone's poll can show each
+   * activity with the Card as it left it, even when several land in one poll.
+   */
+  cardAfter: {
+    type: new Schema(
+      { stamps: { type: Map, of: Number, default: {} }, points: { type: Number, default: 0 } },
+      { _id: false },
+    ),
+    required: true,
+  },
 
   // visit
   items: { type: [countSchema], default: undefined },

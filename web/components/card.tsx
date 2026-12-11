@@ -1,9 +1,11 @@
 import { assetUrl } from "@/lib/api";
 import { textOn } from "@/lib/color";
 import { formatNumber, initials } from "@/lib/format";
+import { landingMotion, type GoalMotion, type LandingKind } from "@/lib/landing";
 import { nearestRewardLine, oneStampAway } from "@/lib/rewards";
 import type { CardShape } from "@/lib/types";
 import { CheckIcon, GiftIcon } from "./icons";
+import { Roll } from "./roll";
 
 export type CardGoal = { id: string; name: string; count: number; fill: number };
 
@@ -20,8 +22,13 @@ export type CardProps = {
   callout?: boolean;
   /** The line along the bottom: the nearest Reward, or what's ready. */
   footer?: string;
+  /** A landing playing on the Card, from the Card as it was before. */
+  landing?: CardLanding;
   className?: string;
 };
+
+/** A Give or Redeem playing on a Card: new Stamps slam down, or used ones pop out, and the counts roll. */
+export type CardLanding = { kind: LandingKind; before: { goals: CardGoal[]; points: number | null } };
 
 // Two rows of Stamps for every allowed fill: 6, 8, 10 or 12.
 const COLUMNS: Record<number, number> = { 6: 3, 8: 4, 10: 5, 12: 6 };
@@ -31,8 +38,20 @@ const COLUMNS: Record<number, number> = { 6: 3, 8: 4, 10: 5, 12: 6 };
  * text (whichever contrasts more) and the ink outline. The one Card component, used by the Wallet,
  * the Business page, Counter mode, onboarding and the landing page.
  */
-export function Card({ business, goals, points, preview = false, ready = false, callout = false, footer, className = "" }: CardProps) {
+export function Card({
+  business,
+  goals,
+  points,
+  preview = false,
+  ready = false,
+  callout = false,
+  footer,
+  landing,
+  className = "",
+}: CardProps) {
   const text = textOn(business.color);
+  const motion = landing && landingMotion(landing.kind, landing.before.goals, goals);
+  const pointsFrom = landing?.before.points ?? points;
   return (
     <div
       className={`relative flex min-h-[372px] flex-col rounded-card border-[2.5px] border-ink px-4 py-[18px] ${
@@ -51,12 +70,18 @@ export function Card({ business, goals, points, preview = false, ready = false, 
       </div>
 
       {goals.map((goal) => (
-        <GoalRow key={goal.id} goal={goal} color={business.color} text={text} />
+        <GoalRow key={goal.id} goal={goal} color={business.color} text={text} motion={motion?.goals[goal.id]} />
       ))}
 
       {points !== null && (
         <div className="mt-4 flex items-baseline gap-2">
-          <b className="font-display text-[52px] leading-none font-bold">{formatNumber(points)}</b>
+          <b className="font-display text-[52px] leading-none font-bold">
+            {motion && pointsFrom !== null && pointsFrom !== points ? (
+              <Roll from={pointsFrom} to={points} delay={motion.pointsAt} />
+            ) : (
+              formatNumber(points)
+            )}
+          </b>
           <span className="text-lg font-bold">pts</span>
         </div>
       )}
@@ -69,7 +94,7 @@ export function Card({ business, goals, points, preview = false, ready = false, 
 }
 
 /** A Member's Card as the API returns it: READY when a Reward is ready, and the nearest-Reward line. */
-export function MemberCard({ card, className }: { card: CardShape; className?: string }) {
+export function MemberCard({ card, landing, className }: { card: CardShape; landing?: CardLanding; className?: string }) {
   return (
     <Card
       business={card.business}
@@ -78,6 +103,7 @@ export function MemberCard({ card, className }: { card: CardShape; className?: s
       ready={card.rewards.some((r) => r.ready)}
       callout={oneStampAway(card)}
       footer={nearestRewardLine(card)}
+      landing={landing}
       className={className}
     />
   );
@@ -117,33 +143,45 @@ export function LogoBadge({
   );
 }
 
-function GoalRow({ goal, color, text }: { goal: CardGoal; color: string; text: string }) {
+/** A Stamp goal's row. During a landing, `motion` slams each new Stamp down or pops each used one out. */
+function GoalRow({ goal, color, text, motion }: { goal: CardGoal; color: string; text: string; motion?: GoalMotion }) {
   const shown = Math.min(goal.count, goal.fill);
   return (
     <div>
       <div className="mt-3.5 mb-[9px] flex items-baseline justify-between font-display text-[17px] font-semibold">
         <span>{goal.name}</span>
         <span>
-          {shown}/{goal.fill}
+          {motion && motion.from !== motion.to ? <Roll from={motion.from} to={motion.to} delay={motion.countAt} /> : shown}/
+          {goal.fill}
         </span>
       </div>
       <div
         className="grid justify-items-center gap-y-2.5"
         style={{ gridTemplateColumns: `repeat(${COLUMNS[goal.fill] ?? 5}, minmax(0, 1fr))` }}
       >
-        {Array.from({ length: goal.fill }, (_, i) =>
-          i < shown ? (
-            // A filled Stamp: a solid circle in the text color with a check in the Card color.
-            <span key={i} className="grid size-[34px] place-items-center rounded-full" style={{ background: text }}>
+        {Array.from({ length: goal.fill }, (_, i) => {
+          const at = motion?.slotAt(i) ?? null;
+          // Its moment in the landing, as --d: the Stamp and its ring burst both key off it.
+          const delay = at === null ? undefined : ({ "--d": `${at}ms` } as React.CSSProperties);
+          return i < shown ? (
+            // A filled Stamp: a solid circle in the text color with a check in the Card color. A new
+            // one slams down like a rubber stamp, and an ink ring bursts out of it.
+            <span
+              key={i}
+              className={`relative grid size-[34px] place-items-center rounded-full ${delay ? "stamp-land" : ""}`}
+              style={{ background: text, ...delay }}
+            >
               <CheckIcon color={color} />
             </span>
           ) : (
-            // An empty slot: a dashed circle. The last one shows the Reward's gift.
-            <span key={i} className="grid size-[34px] place-items-center rounded-full border-2 border-dashed border-current">
+            // An empty slot: a dashed circle. The last one shows the Reward's gift. A Stamp a Redeem
+            // used pops out of it.
+            <span key={i} className="relative grid size-[34px] place-items-center rounded-full border-2 border-dashed border-current">
               {i === goal.fill - 1 && <GiftIcon color={text} />}
+              {delay && <i className="stamp-ghost" style={{ background: text, ...delay }} />}
             </span>
-          ),
-        )}
+          );
+        })}
       </div>
     </div>
   );

@@ -108,3 +108,9 @@ export type CounterMember = { name: string; code: string; card: CardShape };
 
 /** POST /counter/visits and POST /counter/redeems */
 export type CounterResult = { activity: Activity; card: CardShape };
+
+/**
+ * GET /me/activities: one new Visit or Redeem on the Member's Cards, with the Card just before it and
+ * the updated Card. The phone compares the two, so the web app never does the Reward maths.
+ */
+export type ActivityEntry = { activity: Activity; before: CardShape; card: CardShape };

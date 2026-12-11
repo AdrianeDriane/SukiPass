@@ -48,11 +48,13 @@ describe("roles", () => {
 
     expect((await request(app).get("/me/wallet").set(auth)).status).toBe(403);
     expect((await request(app).post("/me/cards").set(auth).send({ businessId: gupitId })).status).toBe(403);
+    expect((await request(app).get("/me/activities").set(auth)).status).toBe(403);
   });
 
   it("asks for a sign-in on Member routes with no token", async () => {
     expect((await request(app).get("/me/wallet")).status).toBe(401);
     expect((await request(app).post("/me/cards").send({ businessId: gupitId })).status).toBe(401);
+    expect((await request(app).get("/me/activities")).status).toBe(401);
   });
 
   it("asks a Member to sign in again once a reseed has wiped them", async () => {
@@ -60,5 +62,6 @@ describe("roles", () => {
 
     expect((await request(app).get("/me/wallet").set(as(memberToken))).status).toBe(401);
     expect((await request(app).post("/me/cards").set(as(memberToken)).send({ businessId: gupitId })).status).toBe(401);
+    expect((await request(app).get("/me/activities").set(as(memberToken))).status).toBe(401);
   });
 });

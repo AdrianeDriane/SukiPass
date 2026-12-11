@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { BrandQr } from "./brand-qr";
 import { LogoBadge } from "./card";
 import { textOn } from "@/lib/color";
@@ -8,22 +7,25 @@ import { formatMemberCode } from "@/lib/format";
 import type { CardShape } from "@/lib/types";
 
 /** How long the flip back and fade take before the Card QR is gone (the prototype's 0.55s and 0.25s + 0.4s). */
-const CLOSE_MS = 650;
+export const CARD_QR_CLOSE_MS = 650;
 
 /**
  * The Card QR: the Card flips over and grows to fill the screen. Its white back carries the Member's
- * 6-digit code as a QR in the Business's brand, written out underneath for typing. A tap anywhere
- * closes it.
+ * 6-digit code as a QR in the Business's brand, written out underneath for typing. With `closing`, it
+ * flips back: on a tap, or by itself when a Give or Redeem lands.
  */
-export function CardQr({ business, code, onClose }: { business: CardShape["business"]; code: string; onClose: () => void }) {
-  const [closing, setClosing] = useState(false);
+export function CardQr({
+  business,
+  code,
+  closing,
+  onTap,
+}: {
+  business: CardShape["business"];
+  code: string;
+  closing: boolean;
+  onTap: () => void;
+}) {
   const text = textOn(business.color);
-
-  useEffect(() => {
-    if (!closing) return;
-    const timer = setTimeout(onClose, CLOSE_MS);
-    return () => clearTimeout(timer);
-  }, [closing, onClose]);
 
   return (
     <div
@@ -32,7 +34,7 @@ export function CardQr({ business, code, onClose }: { business: CardShape["busin
       role="dialog"
       aria-modal
       aria-label={`Your ${business.name} Card QR`}
-      onClick={() => setClosing(true)}
+      onClick={onTap}
     >
       <div className="card-qr-flip">
         <div className="card-qr-face card-qr-front" style={{ background: business.color, color: text }}>

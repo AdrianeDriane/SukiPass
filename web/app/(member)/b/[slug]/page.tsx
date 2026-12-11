@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useCallback, useEffect, useState } from "react";
 import { Card, LogoBadge, MemberCard } from "@/components/card";
-import { CardQr } from "@/components/card-qr";
 import { BackIcon, GiftIcon, QrIcon } from "@/components/icons";
+import { useLive } from "@/components/member-live";
 import { MemberSignUpForm } from "@/components/member-sign-up";
 import { ApiError, api } from "@/lib/api";
 import { INK, textOn, tint } from "@/lib/color";
 import { formatNumber, initials, peso } from "@/lib/format";
+import { PILL_FIRST_MS, PILL_STEP_MS, earnedPills } from "@/lib/landing";
 import { memberSession, type MemberSession } from "@/lib/member-session";
 import { progress, toGo } from "@/lib/rewards";
 import type { CardShape, BusinessPage as Page } from "@/lib/types";
@@ -20,7 +21,8 @@ const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "So
 
 // The Business page, as a Member sees it. Before joining: the faded preview Card with Add to Wallet over
 // its bottom edge. After: their live Card as the header, with a sticky Show Card QR button. Then the
-// Rewards tiles and the Menu tiles. Layout follows the phone prototype's variant D.
+// Rewards tiles and the Menu tiles. Layout follows the phone prototype's variant D. A Give or Redeem
+// at the counter plays here, on the Card: see MemberLive.
 export default function BusinessPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const router = useRouter();
@@ -29,7 +31,7 @@ export default function BusinessPage({ params }: { params: Promise<{ slug: strin
   const [signingUp, setSigningUp] = useState(false);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
-  const [qrOpen, setQrOpen] = useState(false);
+  const live = useLive();
 
   // With a Member token, the page carries their Card here (or null until they add it).
   const fetchPage = useCallback(
@@ -47,7 +49,19 @@ export default function BusinessPage({ params }: { params: Promise<{ slug: strin
       );
   }, [fetchPage]);
 
-  const closeQr = useCallback(() => setQrOpen(false), []);
+  // A landing on this Business's Card. Once it plays, its updated Card is the page's own.
+  const pageId = state.status === "ok" ? state.page.id : null;
+  const landing = pageId && live.landing?.card.business.id === pageId ? live.landing : null;
+  useEffect(() => {
+    if (landing && landing.phase !== "waiting") {
+      setState((s) => (s.status === "ok" ? { ...s, page: { ...s.page, card: landing.card } } : s));
+    }
+  }, [landing]);
+
+  // Tells MemberLive this page has its Card on screen, so a landing here can play.
+  const { showing } = live;
+  const hasCard = state.status === "ok" && !!session && !!state.page.card;
+  useEffect(() => (pageId && hasCard ? showing(pageId) : undefined), [pageId, hasCard, showing]);
 
   if (state.status !== "ok") {
     return (
@@ -112,7 +126,8 @@ export default function BusinessPage({ params }: { params: Promise<{ slug: strin
 
   if (signingUp) return <SignUpScreen page={page} onBack={() => setSigningUp(false)} onSignedIn={continueAfterSignUp} />;
 
-  const card = session ? (page.card ?? null) : null;
+  // Waiting for its turn, a landing shows the Card as it was; then it plays to the updated Card.
+  const card = session ? (landing ? (landing.phase === "waiting" ? landing.before : landing.card) : (page.card ?? null)) : null;
   const everyVisit = page.goals.filter((g) => g.everyVisit);
   const tiles = card
     ? card.rewards.map((r) => ({
@@ -145,7 +160,12 @@ export default function BusinessPage({ params }: { params: Promise<{ slug: strin
 
       <div className="relative px-5 pt-[22px]">
         {card ? (
-          <MemberCard card={card} />
+          <MemberCard
+            // Each landing plays on a fresh Card, so a second Give here slams and rolls again.
+            key={landing?.activity.id}
+            card={card}
+            landing={landing?.phase === "playing" ? { kind: landing.activity.kind, before: landing.before } : undefined}
+          />
         ) : (
           <>
             <Card
@@ -162,6 +182,17 @@ export default function BusinessPage({ params }: { params: Promise<{ slug: strin
           </>
         )}
       </div>
+      {landing && landing.phase !== "waiting" && landing.activity.kind === "visit" && (
+        // "Salamat, suki!" and the big pills drop in under the Card, before the Stamps slam down.
+        <div key={landing.activity.id} className="flex flex-wrap justify-center gap-2.5 px-5 pt-[18px]" role="status">
+          <p className="landing-thanks w-full text-center">Salamat, suki!</p>
+          {earnedPills(landing).map((pill, i) => (
+            <span key={pill} className="landing-pill" style={{ animationDelay: `${PILL_FIRST_MS + i * PILL_STEP_MS}ms` }}>
+              {pill}
+            </span>
+          ))}
+        </div>
+      )}
       {addError && (
         <p role="alert" className="mx-5 mt-10 text-center font-bold text-error">
           {addError}
@@ -220,11 +251,10 @@ export default function BusinessPage({ params }: { params: Promise<{ slug: strin
             className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[440px] px-[18px] pt-[22px] pb-[max(env(safe-area-inset-bottom),30px)]"
             style={{ background: "linear-gradient(rgba(255,246,229,0), var(--color-paper) 34%)" }}
           >
-            <button type="button" className="btn btn-white" onClick={() => setQrOpen(true)}>
+            <button type="button" className="btn btn-white" onClick={() => live.openQr(card.business)}>
               <QrIcon color={INK} /> Show Card QR
             </button>
           </div>
-          {qrOpen && <CardQr business={card.business} code={session.code} onClose={closeQr} />}
         </>
       )}
     </main>
