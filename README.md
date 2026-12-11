@@ -13,6 +13,8 @@ Two apps on one local MongoDB, all running on the presenter's laptop:
 
 Full setup, including MongoDB, the hotspot and the firewall, is in [docs/local-demo-setup.md](docs/local-demo-setup.md).
 
+**On a new laptop, start with [DEMO-DAY.md](DEMO-DAY.md):** installs, run commands, a full happy-path test and the 4-minute pitch script.
+
 ```sh
 npm install
 cp api/.env.example api/.env              # then set JWT_SECRET
