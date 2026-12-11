@@ -6,8 +6,8 @@ import type { CardDoc } from "./models/card";
 import type { MemberDoc } from "./models/member";
 import { programRewards, type Program } from "./program";
 
-// The Give and Redeem rules. The counter routes call these, and so will the seed when it replays
-// history, so every balance matches the activity log.
+// The Give and Redeem rules. The counter routes call these, and so does the seed when it replays
+// history in the past, so every balance matches the activity log.
 
 /** An Item or Reward id and how many of it. */
 export type Count = { id: string; qty: number };
@@ -48,7 +48,8 @@ export type ScannedCard = {
  * Who and where an activity is about, the same for a visit and a redeem, and the Card's Stamps and
  * Points just after it.
  */
-const activityAbout = ({ business, member, card }: ScannedCard, updated: HydratedDocument<CardDoc>) => ({
+const activityAbout = ({ business, member, card }: ScannedCard, updated: HydratedDocument<CardDoc>, at: Date) => ({
+  at,
   business: business._id,
   card: card._id,
   member: member._id,
@@ -57,10 +58,10 @@ const activityAbout = ({ business, member, card }: ScannedCard, updated: Hydrate
 });
 
 /**
- * A Give: one Visit's Stamps and Points onto the Member's Card, logged as a visit activity. Refused
- * with 400, logging nothing, if it would earn nothing.
+ * A Give: one Visit's Stamps and Points onto the Member's Card, logged as a visit activity at `at`
+ * (now, unless the seed is replaying history). Refused with 400, logging nothing, if it would earn nothing.
  */
-export async function give(scanned: ScannedCard, rawItems: Count[]) {
+export async function give(scanned: ScannedCard, rawItems: Count[], at = new Date()) {
   const program = scanned.business.program as Program;
   const items = tally(rawItems);
   if (items.some((i) => !program.items.some((item) => item.id === i.id))) {
@@ -78,7 +79,7 @@ export async function give(scanned: ScannedCard, rawItems: Count[]) {
   if (!updated) throw new HttpError(404, "That Card is gone");
   const activity = await Activity.create({
     kind: "visit",
-    ...activityAbout(scanned, updated),
+    ...activityAbout(scanned, updated, at),
     items,
     stampsAdded,
     pointsAdded,
@@ -104,11 +105,11 @@ function costs(program: Program, rewards: Count[]) {
 }
 
 /**
- * A Redeem: takes the Rewards' total cost off each balance, logged as a redeem activity. Extra Stamps
- * carry over (12/10 becomes 2/10). Refused with 400, changing nothing, when a balance can't cover it.
- * A Redeem is not a Visit, so it earns nothing.
+ * A Redeem: takes the Rewards' total cost off each balance, logged as a redeem activity at `at` (now,
+ * unless the seed is replaying history). Extra Stamps carry over (12/10 becomes 2/10). Refused with 400,
+ * changing nothing, when a balance can't cover it. A Redeem is not a Visit, so it earns nothing.
  */
-export async function redeem(scanned: ScannedCard, rawRewards: Count[]) {
+export async function redeem(scanned: ScannedCard, rawRewards: Count[], at = new Date()) {
   const program = scanned.business.program as Program;
   const rewards = tally(rawRewards);
   if (rewards.length === 0) throw new HttpError(400, "Pick a Reward to redeem");
@@ -131,7 +132,7 @@ export async function redeem(scanned: ScannedCard, rawRewards: Count[]) {
 
   const activity = await Activity.create({
     kind: "redeem",
-    ...activityAbout(scanned, updated),
+    ...activityAbout(scanned, updated, at),
     rewards,
     stampsUsed,
     pointsSpent,

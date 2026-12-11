@@ -114,3 +114,15 @@ export type CounterResult = { activity: Activity; card: CardShape };
  * the updated Card. The phone compares the two, so the web app never does the Reward maths.
  */
 export type ActivityEntry = { activity: Activity; before: CardShape; card: CardShape };
+
+/**
+ * GET /business/dashboard. "The last 7 days" are today and the 6 days before it, so the tiles add up
+ * to the chart's last 7 bars.
+ */
+export type Dashboard = {
+  tiles: { members: number; visits: number; stampsGiven: number; pointsGiven: number; rewardsRedeemed: number };
+  /** The 28 days ending today, oldest first. `date` is YYYY-MM-DD on the laptop's clock. */
+  visitsPerDay: { date: string; visits: number }[];
+  /** The 10 newest Visits and Redeems, newest first. */
+  feed: Activity[];
+};

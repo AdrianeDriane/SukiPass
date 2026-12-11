@@ -6,6 +6,7 @@ import { authRoutes } from "./routes/auth";
 import { ownerBusinessRoutes } from "./routes/owner-business";
 import { businessPageRoutes } from "./routes/business-page";
 import { counterRoutes } from "./routes/counter";
+import { dashboardRoutes } from "./routes/dashboard";
 import { memberRoutes } from "./routes/members";
 import { onboardingRoutes } from "./routes/onboarding";
 import { walletRoutes } from "./routes/wallet";
@@ -23,6 +24,7 @@ export function createApp() {
   app.use(memberRoutes);
   app.use(walletRoutes);
   app.use(counterRoutes);
+  app.use(dashboardRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });

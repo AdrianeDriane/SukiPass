@@ -5,9 +5,10 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { MemberCard } from "@/components/card";
 import { CardQrScanner } from "@/components/card-qr-scanner";
 import { OwnerLoading, OwnerShell } from "@/components/owner-shell";
+import { countedNames, visitEarned } from "@/lib/activity-words";
 import { api } from "@/lib/api";
 import { formatMemberCode, formatNumber } from "@/lib/format";
-import { earnedLine, givePreview, givesStampOnly, itemEarns, type Earned, type Taps } from "@/lib/give-preview";
+import { earnedLine, givePreview, givesStampOnly, itemEarns, type Taps } from "@/lib/give-preview";
 import { ownerSession } from "@/lib/owner-session";
 import { nearestRewardLine } from "@/lib/rewards";
 import type { Activity, CardReward, CardShape, CounterMember, CounterResult, Program } from "@/lib/types";
@@ -40,7 +41,7 @@ export default function Counter() {
   };
 
   return (
-    <OwnerShell who={business.name} wide>
+    <OwnerShell who={business.name} current="/counter" wide>
       {member ? (
         <div className="grid items-start gap-8 lg:grid-cols-[340px_1fr] xl:grid-cols-[340px_1fr_1fr]">
           <div className="lg:row-span-2 xl:row-span-1">
@@ -279,19 +280,8 @@ function runningTotal(rewards: CardReward[], picks: Taps, pointsSpent: number, c
 
 /** The toast after a save: "Given: +1 Balik-Balik · +2 Latte Lover · +12 pts" or "Redeemed: Libreng gupit, ₱50 off". */
 function activityLine(activity: Activity, card: CardShape) {
-  if (activity.kind === "visit") {
-    const earned: Earned[] = Object.entries(activity.stampsAdded).map(([goalId, n]) => ({
-      key: goalId,
-      label: `+${n} ${goalName(card, goalId)}`,
-    }));
-    if (activity.pointsAdded) earned.push({ key: "points", label: `+${formatNumber(activity.pointsAdded)} pts` });
-    return `Given: ${earnedLine(earned)}`;
-  }
-  const names = activity.rewards.map(({ id, qty }) => {
-    const name = card.rewards.find((r) => r.id === id)?.name ?? id;
-    return qty > 1 ? `${qty} × ${name}` : name;
-  });
-  return `Redeemed: ${names.join(", ")}`;
+  if (activity.kind === "visit") return `Given: ${earnedLine(visitEarned(activity, (id) => goalName(card, id)))}`;
+  return `Redeemed: ${countedNames(activity.rewards, (id) => card.rewards.find((r) => r.id === id)?.name ?? id)}`;
 }
 
 function Panel({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {

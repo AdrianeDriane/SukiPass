@@ -25,6 +25,8 @@ On stage, use production mode for the web app: `npm run build -w web && npm run 
 
 Seeded owner logins: `gupit@sukipass.demo`, `tinta@sukipass.demo` and `tsaa@sukipass.demo`, all with the password `suki1234`. Kapé Tayo isn't seeded: its logo is in [demo/](demo/) for the live onboarding.
 
+The seed also creates Bea Santos (`0917 555 0123`, code `123456`) with her three Cards in their starting states, and 24 other Members with 4 weeks of Gupit Kanto history for its dashboard. The history's dates count back from when the seed runs, so run it on demo morning. Ids are fixed, so Bea stays signed in on the iPhone across a reseed.
+
 ## Tests
 
 ```sh

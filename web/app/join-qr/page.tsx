@@ -20,7 +20,7 @@ export default function JoinQr() {
   const text = textOn(business.color);
 
   return (
-    <OwnerShell who={name}>
+    <OwnerShell who={name} current="/join-qr">
       <div className="flex flex-col items-center">
         <section
           className="flex flex-col items-center rounded-card border-[2.5px] border-ink px-6 pt-5 pb-6 text-center shadow-sticker-lg sm:px-8"
